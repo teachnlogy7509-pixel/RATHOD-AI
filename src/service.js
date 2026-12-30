@@ -1,0 +1,143 @@
+const SUPABASE='https://yqzsusjbephfzjveagqk.supabase.co', PUBLISHABLE='sb_publishable_dahDvc4yDIDHGs7Y0QVdtQ_LebMCChX'
+const reply=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}})
+async function quota(token,kind='read'){
+ if(typeof token!=='string'||!token||token.length>10000)throw Error('पहले लॉगिन करें।')
+ const res=await fetch(SUPABASE+'/rest/v1/rpc/rathod_usage',{method:'POST',redirect:'error',headers:{apikey:PUBLISHABLE,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({kind})})
+ if(!res.ok)throw Error(res.status===401||res.status===403?'दोबारा लॉगिन करें।':'अभी usage उपलब्ध नहीं है।')
+ const u=await res.json()
+ if(!u||typeof u.daily!=='number')throw Error('Usage उपलब्ध नहीं है।')
+ if(!u.ok)throw Error('आपकी सीमा पूरी हो गई। Settings में usage देखें।')
+ return u
+}
+function parseLink(raw){
+ const u=new URL(raw), host=u.hostname.toLowerCase().replace(/^(www|m|music)\./,''),parts=u.pathname.split('/').filter(Boolean)
+ if(u.protocol!=='https:'||u.username||u.password||u.port)throw Error()
+ let id
+ if(host==='youtu.be')id=parts[0]
+ if(host==='youtube.com')id=parts[0]==='watch'?u.searchParams.get('v'):['shorts','embed','live'].includes(parts[0])?parts[1]:null
+ if(/^[a-zA-Z0-9_-]{11}$/.test(id||''))return {id,url:'https://www.youtube.com/watch?v='+id,yt:true}
+ if(host==='instagram.com'&&['p','reel','reels','tv'].includes(parts[0])&&/^[a-zA-Z0-9_-]{4,40}$/.test(parts[1]||''))return {url:'https://www.instagram.com/'+(parts[0]==='reels'?'reel':parts[0])+'/'+parts[1]+'/',yt:false}
+ throw Error()
+}
+async function publicText(url,headers={}){
+ try{
+ const r=await fetch(url,{redirect:'error',headers,signal:AbortSignal.timeout(7000)})
+ if(!r.ok||!r.body)return ''
+ const reader=r.body.getReader(),dec=new TextDecoder();let s=''
+ while(s.length<350000){const {value,done}=await reader.read();if(done)break;s+=dec.decode(value,{stream:true});if(s.includes('</head>'))break}
+ await reader.cancel();return s.slice(0,350000)
+ }catch{return ''}
+}
+function decode(s){return s.replace(/&(?:amp|quot|lt|gt|#39|#x27|#x22|#\d{1,7});/gi,m=>{let n=Number(m.slice(2,-1));return ({'&amp;':'&','&quot;':'"','&lt;':'<','&gt;':'>','&#x27;':"'",'&#x22;':'"'})[m]|| (n>0&&n<=1114111?String.fromCodePoint(n):m)})}
+function metadata(s){
+ let title='',caption='',tags=[]
+ for(const m of s.matchAll(/<meta\s[^>]{1,12000}>/gi)){
+ const attr=Object.fromEntries([...m[0].matchAll(/([\w:-]+)\s*=\s*(["'])(.*?)\2/gs)].map(a=>[a[1].toLowerCase(),decode(a[3])]))
+ const key=attr.property||attr.name, v=attr.content||''
+ if(key==='og:title')title=v
+ if(key==='og:description'||(!caption&&key==='description'))caption=v
+ if(key==='og:video:tag'&&v)tags.push(v)
+ }
+ if(/^(instagram|login|log in|youtube)$/i.test(title))return {title:'',caption:'',tags:[]}
+ return {title,caption,tags}
+}
+async function video(body,env){
+ let link;try{link=parseLink(body.url)}catch{return {error:'सही YouTube या Instagram HTTPS लिंक डालें।'}}
+ const api=env.YOUTUBE_API_KEY||body.youtubeKey
+ if(link.yt&&api){
+ try{
+ const text=await publicText('https://www.googleapis.com/youtube/v3/videos?part=snippet&id='+link.id,{'X-Goog-Api-Key':api})
+ const info=JSON.parse(text).items[0].snippet
+ return {title:info.title,caption:info.description,tags:info.tags||[],source:'YouTube Data API',yt:true}
+ }catch{}
+ }
+ let data=metadata(await publicText(link.url))
+ if(link.yt&&!data.title){
+ try{data.title=JSON.parse(await publicText('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent(link.url))).title||''}catch{}
+ }
+ if(!link.yt)data.tags=[]
+ return {...data,yt:link.yt,source:link.yt?'YouTube · public metadata':'Instagram · public metadata'}
+}
+async function imageJob(body,env){
+ const mode=body.mode,prompt=String(body.prompt||'').trim().slice(0,600)
+ if(!prompt)throw Error('पहले विषय लिखें।')
+ if(mode==='poster')return {poster:true}
+ if(mode==='flux'){
+ if(!env.CF_ACCOUNT_ID||!env.CF_AI_TOKEN)throw Error('FLUX कनेक्ट नहीं है।')
+ const r=await fetch('https://api.cloudflare.com/client/v4/accounts/'+env.CF_ACCOUNT_ID+'/ai/run/@cf/black-forest-labs/flux-1-schnell',{method:'POST',redirect:'error',headers:{Authorization:'Bearer '+env.CF_AI_TOKEN,'Content-Type':'application/json'},body:JSON.stringify({prompt:'Safe for all ages, fully clothed, no nudity, editorial illustration: '+prompt,steps:4})})
+ if(!r.ok)throw Error('FLUX उपलब्ध नहीं है।')
+ const image=(await r.json()).result?.image
+ if(!image)throw Error('इमेज नहीं मिली।')
+ return {image}
+ }
+ if(mode!=='draw')throw Error('इमेज मोड चुनें।')
+ const result=await generate({keys:body.keys,provider:body.provider,attachment:null,messages:[{role:'user',content:'Create a polished colorful vector poster, no text. Return ONLY JSON: {"bg":"#112233","shapes":[["#ff5533","M 0 300 L 512 300 L 512 512 L 0 512 Z"]]}. Each shape is [hexColor, SVG path d]. Use 512 by 512 coordinates, painter order, 15-38 varied paths, filled silhouettes, layering, highlights and shadows. Fully clothed, all ages. Subject: '+prompt}]})
+ if(!result.answer)throw Error(result.error||'AI जवाब नहीं मिला।')
+ try{
+ const raw=result.answer,obj=JSON.parse(raw.slice(raw.indexOf('{'),raw.lastIndexOf('}')+1))
+ const shapes=obj.shapes.slice(0,80).filter(a=>Array.isArray(a)&&/^#[0-9a-f]{6}$/i.test(a[0])&&typeof a[1]==='string'&&a[1].length<=2000&&/^M[MLHVCSQTAZ0-9., +\s-]+$/i.test(a[1])).map(a=>a.slice(0,2))
+ if(shapes.length<3)throw Error()
+ return {shapes,bg:/^#[0-9a-f]{6}$/i.test(obj.bg)?obj.bg:'#101020'}
+ }catch{throw Error('AI ने सही ड्रॉइंग नहीं लौटाई। दूसरा मॉडल आज़माएँ।')}
+}
+export default {async fetch(req,env={}){
+ const url=new URL(req.url)
+ if(req.method==='GET'&&url.pathname==='/')return new Response(html,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff'}})
+ if(req.method!=='POST'||!['/chat','/image','/usage','/video'].includes(url.pathname)||req.headers.get('origin')!==url.origin||req.headers.get('content-type')!=='application/json')return reply({error:'Unavailable'},403)
+ if(Number(req.headers.get('content-length'))>6400000)return reply({error:'फ़ाइल बहुत बड़ी है।'},413)
+ try{
+ const body=await req.json()
+ const {token,attachment}=body
+ const u=token?await quota(token):null
+ if(url.pathname!=='/chat'&&!u||attachment&&!u)return reply({error:'पहले लॉगिन करें।'},401)
+ if(url.pathname==='/usage')return reply({...u,flux:!!(env.CF_ACCOUNT_ID&&env.CF_AI_TOKEN)})
+ if(url.pathname==='/video')return reply(await video(body,env))
+ const img=url.pathname==='/image'
+ if(u&&(img?u.images>=3:u.daily>=30||u.weekly>=150))return reply({error:'सीमा पूरी हो गई। Settings में usage देखें।'})
+ const data=img?await imageJob(body,env):await generate(body)
+ if(data.error)return reply(data)
+ if(u)data.usage=await quota(token,img?'image':'chat')
+ return reply(data)
+ }catch(e){return reply({error:/[\u0900-\u097f]/.test(e.message)?e.message:'सेवा से कनेक्ट नहीं हुआ। दोबारा कोशिश करें।'})}
+}}
+const routes=[
+ ['Gemini','https://generativelanguage.googleapis.com/v1beta/openai/chat/completions','gemini-flash-latest'],
+ null,
+ ['Groq','https://api.groq.com/openai/v1/chat/completions','llama-3.3-70b-versatile'],
+ ['OpenRouter','https://openrouter.ai/api/v1/chat/completions','openrouter/free']
+]
+routes[1]=routes[0]
+async function generate(body){
+ const reply=value=>value
+ try{
+ const {keys,provider,messages,attachment,token,...other}=body
+ if(Object.keys(other).length||!Array.isArray(keys)||keys.length!==4||keys.some(k=>typeof k!=='string'||k.length>1024)||!Array.isArray(messages)||messages.some(m=>Object.keys(m).some(k=>!['role','content'].includes(k))))return reply({error:'Text only'})
+ if(!Array.isArray(keys)||!Array.isArray(messages)||messages.length>12||messages.some(m=>!['user','assistant'].includes(m.role)||typeof m.content!=='string'||m.content.length>50000))return reply({error:'छोटा संदेश भेजें।'})
+ if(attachment){
+ if(!token||typeof token!=='string')return reply({error:'पहले लॉगिन करें।'})
+ const {mimeType,data}=attachment
+ if(!['application/pdf','image/png','image/jpeg','image/webp','audio/mpeg','audio/mp3','audio/wav','audio/ogg','audio/aac','audio/flac','audio/mp4','audio/m4a'].includes(mimeType)||typeof data!=='string'||data.length>5592408||!/^[A-Za-z0-9+/]+={0,2}$/.test(data))return reply({error:'फ़ाइल जाँचें।'})
+ for(const key of keys.slice(0,2).filter(Boolean)){
+ try{
+ const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent',{method:'POST',redirect:'error',headers:{'x-goog-api-key':key,'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:messages.at(-1).content},{inline_data:{mime_type:mimeType,data}}]}]})})
+ if(!r.ok)continue
+ const answer=(await r.json()).candidates?.[0]?.content?.parts?.map(p=>p.text).join(' ')
+ if(typeof answer==="string"&&answer)return reply({answer,name:'Gemini'})
+ }catch{}
+ }
+ return reply({error:'Gemini API key और फ़ाइल जाँचें।'})
+ }
+ let tried=false
+ for(const [i,[name,endpoint,model]] of routes.entries()){
+ if(!keys[i]||!['Auto',name].includes(provider))continue
+ tried=true
+ try{
+ const r=await fetch(endpoint,{method:'POST',redirect:'error',headers:{Authorization:'Bearer '+keys[i],'Content-Type':'application/json'},body:JSON.stringify({model,messages:[{role:'system',content:'You are RATHOD AI. Reply in the user’s language using plain text.'},...messages.map(({role,content})=>({role,content}))]})})
+ if(!r.ok)continue
+ const answer=(await r.json()).choices[0].message.content
+ if(typeof answer==="string"&&answer)return reply({answer,name})
+ }catch{}
+ }
+ return reply({error:tried?'AI से जवाब नहीं मिला। API key, मॉडल की उपलब्धता या फ्री लिमिट जाँचें।':'इस provider की API key जोड़ें या Auto चुनें।'})
+ }catch{return reply({error:'संदेश पढ़ा नहीं जा सका।'})}
+}
