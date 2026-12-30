@@ -18,6 +18,7 @@ main{background:radial-gradient(ellipse at 50% 36%,#22212f 0%,#16171b 53%)}heade
 <button onclick="openTools('Coding help')"><em>‹/›</em>Coding<small>कोड और बग की जाँच</small></button>
 <button onclick="openTools()"><em>＋</em>AI Tools<small>लिखें और अनुवाद करें</small></button></div></div><article></article></section>
 <div id=bar><button onclick="studio.showModal()">Reels</button><button onclick="locked(videoPanel)"># Tags</button><button onclick="locked(art)">✦ Image</button><button onclick="more.showModal()">Tools</button><button hidden id=export>Save TXT</button><button hidden id=stop>■ Stop</button></div><div id=notice>Temporary chat · रिफ्रेश करने या टैब बंद करने पर चैट मिट जाएगी।</div>
+<div id=chatInfo><button id=toneQuick>✨ Auto</button><button id=memQuick>Guest</button><strong id=msgCount aria-live=polite>0 / 150</strong><button hidden id=continueChat>＋ New chat</button></div>
 <form autocomplete=off><div id=asset></div><button hidden type=button id=remove></button><textarea id=q maxlength=6000 autocomplete=off placeholder="RATHOD AI से कुछ पूछें…" required></textarea>
 <footer><button type=button id=files aria-label="Photo, PDF or audio">＋ Photo / PDF / Audio</button><button type=button id=voice>◉ Voice</button><button type=button onclick="keyBox.showModal()">API</button><button id=send aria-label="Send">↑</button></footer></form>
 <div id=status role=status>शुरू करने के लिए अपनी API key जोड़ें।</div></main>
@@ -93,6 +94,16 @@ dialog button{min-height:40px}dialog a{color:#cfbfff}dialog .close{font-size:16p
 <dialog id=settings><button class=close aria-label="Close" onclick="this.parentElement.close()">✕</button><h2>Settings</h2>
 <h3 id=usageTitle>Usage</h3><div id=usageRows></div><p id=settingsNote></p>
 <small>हर दिन रात 12 बजे और हर सोमवार रात 12 बजे रीसेट (IST)। सफल AI जवाब में फ़ाइल विश्लेषण भी गिना जाता है। वीडियो के टैग निकालना अलग है।</small>
+<h3>बातचीत का अंदाज़</h3>
+<select id=personality aria-label="Conversation style">
+<option value=auto>✨ Auto · मूड के हिसाब से</option>
+<option value=funny>😄 Funny · मज़ाक और इमोजी</option>
+<option value=caring>🌻 Caring · शांत और समझदार</option>
+<option value=direct>🎯 Focus · सीधे जवाब</option>
+<option value=writer>💌 Writer · शायरी और मैसेज ड्राफ्ट</option>
+</select>
+<div id=memBox><label><input type=checkbox id=memoryToggle disabled> Memory · पिछली 10 चैट</label><p id=memState></p>
+<small>150 मैसेज में आपके सवाल और जवाब दोनों गिने जाते हैं। New chat से यह काउंटर फिर शुरू होता है। दैनिक और साप्ताहिक सीमाएँ वही रहती हैं।</small></div>
 <h3>RATHOD Models</h3>
 <p>Auto · उपलब्ध keys के अनुसार Gemini → Groq → OpenRouter<br>RATHOD 3 · Groq / Llama 3.3 70B<br>RATHOD 3.6 · OpenRouter Free<br>RATHOD 5.6 · Gemini Flash, फोटो, PDF और ऑडियो</p>
 <button id=connect class=primary>API keys</button><button id=refreshUsage>Refresh usage</button>
@@ -115,18 +126,38 @@ dialog button{min-height:40px}dialog a{color:#cfbfff}dialog .close{font-size:16p
 <button class=primary id=makeImage>इमेज बनाएँ</button><button hidden id=downloadPic>Save PNG</button>
 <p id=artStatus role=status></p><canvas id=artCanvas width=1024 height=1024 hidden></canvas></dialog>
 <dialog id=more><button class=close onclick="this.parentElement.close()">✕</button><h2>Tools</h2><div id=quick></div></dialog>
-<dialog id=gate><h2>RATHOD AI</h2><p>इमेज, वीडियो टैग, फ़ाइल, वॉइस और चैट हिस्ट्री के लिए लॉगिन करें।</p><input id=email type=email placeholder="Email" autocomplete=email><input id=password type=password placeholder="Password" autocomplete=current-password><p id=authNote role=status>लॉगिन करने पर मौजूदा Guest Chat मिट जाएगी।</p><button class=primary onclick="auth(false)">Login</button><button onclick="auth(true)">Sign up</button><button onclick="this.parentElement.close()">Guest Mode</button></dialog>
+<dialog id=gate><h2>RATHOD AI</h2><p>इमेज, वीडियो टैग, फ़ाइल, वॉइस और चैट हिस्ट्री के लिए लॉगिन करें।</p><input id=email type=email placeholder="Email" autocomplete=email><input id=password type=password placeholder="Password" autocomplete=current-password><label id=loginMemory><input type=checkbox id=useMemory> पिछली 10 चैट के चुने हुए अंश अगले जवाब के लिए AI सेवा को भेजें।</label><p id=authNote role=status>लॉगिन करने पर मौजूदा Guest Chat मिट जाएगी।</p><button class=primary onclick="auth(false)">Login</button><button onclick="auth(true)">Sign up</button><button onclick="this.parentElement.close()">Guest Mode</button></dialog>
 <dialog id=saved><h2>My chats</h2><button onclick="this.parentElement.close()">Close</button><button id=out>Log out</button><div id=rows></div></dialog>
 <dialog id=speech><h2>Voice</h2><select id=sounds></select><button id=listen>जवाब सुनें</button><button id=dictate>हिंदी में बोलें</button><button onclick="window.speechSynthesis?.cancel();this.parentElement.close()">Close</button></dialog>
 <input hidden type=file id=upload accept="application/pdf,image/jpeg,image/png,image/webp,audio/mpeg,audio/wav,audio/ogg,audio/mp4,audio/aac,audio/flac,.m4a,.mp3">
 
-<dialog id=keys><b>Connect AI</b><p>एक API key काफ़ी है। अपनी key डालें। ऐप इसे सेव नहीं करता। रिफ्रेश के बाद दोबारा डालें।</p>
-<input type=password autocomplete=off placeholder="Gemini 1"><input type=password autocomplete=off placeholder="Gemini 2"><input type=password autocomplete=off placeholder="Groq"><input type=password autocomplete=off placeholder="OpenRouter">
-<p>चैट और संबंधित key वेबसाइट के ज़रिए AI प्रदाता को भेजी जाती हैं। उसकी डेटा नीति लागू होगी। Auto में अनुरोध विफल होने पर पिछले 12 संदेश अगले चुने हुए सेवा प्रदाता को भी भेजे जा सकते हैं। अपने खाते की फ्री लिमिट जाँच लें।</p>
-<button onclick="keys.close();note(credentials().some(Boolean)?'API key जोड़ी गई • सवाल भेजकर जाँचें':'API key जोड़ें')">Done</button><button onclick="document.querySelectorAll('#keys input').forEach(e=>e.value='');note('Keys हट गईं');keys.close()">Clear keys</button></dialog>
+<style>
+#chatInfo{display:flex;max-width:94%;width:740px;align-items:center;justify-content:space-between;margin:1px auto 3px;font-size:12px;color:#b9b6cc;gap:5px}
+#chatInfo button{padding:6px 8px;color:#d3c5ff;background:#262535;font-size:12px}
+#chatInfo strong{font-weight:500}#chatInfo.full{justify-content:center;color:#e6d6ff}
+#chatInfo.full #continueChat{background:#c4b2ff;color:#201932;font-weight:600;padding:9px 14px}
+#keyList{max-height:43dvh;overflow-y:auto;scrollbar-width:thin}
+#keyList .slot{display:grid;grid-template-columns:114px minmax(0,1fr) 36px;gap:5px;align-items:center}
+#keyList .slot>*{margin:4px 0;font-size:14px;padding:10px 6px;min-width:0}
+#keyList .slot select{font-size:13px}
+#keyStats{display:block;color:#cbbeff;margin-top:10px}
+#memBox{border:1px solid #414153;padding:12px;border-radius:14px;margin:12px 0}
+#memBox p{margin:5px 0}input[type=checkbox]{accent-color:#bcadff}
+#memBox label,#loginMemory{display:flex;align-items:center;gap:8px}
+#memBox input,#loginMemory input{width:17px;height:17px;flex-shrink:0}
+#personality{padding:10px}
+#chatInfo [disabled]{opacity:.6}
+@media(max-width:450px){#chatInfo,#chatInfo button{font-size:11px}#chatInfo button{padding:5px 6px}#keyList .slot{grid-template-columns:96px minmax(0,1fr) 34px}#keyList .slot input{font-size:16px}}
+</style>
+<dialog id=keys><button class=close aria-label="Close" onclick="this.parentElement.close()">✕</button>
+<h2>API keys</h2>
+<p>एक key से शुरुआत करें। इन निजी keys को ऐप सेव नहीं करता। पेज रिफ्रेश होने पर फिर डालें।</p>
+<div id=keyList></div><small id=keyStats></small>
+<button id=addKey>＋ Add key</button><button id=clearKeys>Clear all</button><button id=doneKeys class=primary>Done</button>
+<p id=sharedStatus></p>
+<small>मैसेज, उपलब्ध मेमोरी और चुनी keys सर्वर से संबंधित AI सेवा तक जाती हैं। Auto में विफलता पर दूसरा प्रदाता भी यही संदर्भ पा सकता है। हर सेवा का अपना कोटा और डेटा नीति है।</small>
+</dialog>
 <script>
-const credentials=()=>Array.from(document.querySelectorAll('#keys input'),e=>e.value.trim())
-
 const $=s=>document.querySelector(s),log=$('article'),note=t=>$('#status').textContent=t,q=$('#q'),keyBox=$('#keys'),send=$('#send')
 let messages=[],pending=null
 $('#connect').onclick=()=>{settings.close();keyBox.showModal()}
@@ -149,15 +180,15 @@ async function auth(signup){
  const data=await request('/auth/v1/'+(signup?'signup':'token?grant_type=password'),'POST',{email,password})
  $('#password').value=''
  if(!data.access_token){info.textContent='ईमेल में पुष्टि लिंक खोलें, फिर यहाँ लॉगिन करें।';return}
- token=data.access_token;reset();gate.close();account.textContent='My chats';$('.badge').textContent='मेरी निजी चैट'
- $('#notice').textContent='चैट आपके खाते में सेव होगी। फ़ाइल Gemini को भेजी जाएगी और हिस्ट्री में सेव नहीं होगी।'
+ token=data.access_token;memoryToggle.checked=$('#useMemory').checked;reset();refreshUsage();gate.close();account.textContent='My chats';$('.badge').textContent='मेरी निजी चैट'
+ $('#notice').textContent='चैट अकाउंट में सेव होगी। फ़ाइल Gemini को भेजी जाएगी।'
  note('लॉगिन सफल • पुरानी चैट के लिए My chats खोलें।')
  }catch(e){info.textContent=e.message}
 }
 async function save(){
  if(!token)return
  let id=chatId||crypto.randomUUID(),fresh=!chatId
- if(!title)title=messages[0].content.slice(0,90)
+ if(!title)title=Array.from(messages[0].content).slice(0,90).join('')
  let data={title,messages,updated_at:new Date().toISOString()}
  if(fresh)data.id=id
  await request(chats+(fresh?'':'?id=eq.'+id),fresh?'POST':'PATCH',data)
@@ -174,7 +205,7 @@ async function showChats(){
  let row=document.createElement('div');row.className='row';rows.append(row)
  const act=(text,fn)=>{let b=document.createElement('button');b.textContent=text;b.onclick=async()=>{try{await fn()}catch(e){rows.textContent=e.message}};row.append(b)}
  let path=chats+'?id=eq.'+item.id
- act(item.title,async()=>{const [c]=await request(path);reset();chatId=c.id;title=c.title;messages=c.messages;messages.forEach(append);historyBox.close()})
+ act(item.title,async()=>{const [c]=await request(path);reset();chatId=c.id;title=c.title;messages=c.messages;messages.forEach(append);renderCount();historyBox.close()})
  act('Rename',async()=>{let t=prompt('नया नाम',item.title)?.trim().slice(0,100);if(!t)return;await request(path,'PATCH',{title:t});if(chatId===item.id)title=t;showChats()})
  act('Delete',async()=>{if(!confirm('यह चैट हमेशा के लिए हटाएँ?'))return;await request(path,'DELETE');if(chatId===item.id)reset();showChats()})
  }
@@ -195,7 +226,7 @@ $('#listen').onclick=()=>readAloud(messages.at(-1)?.content||'नमस्ते
 $('#dictate').onclick=()=>{let R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return alert('Mic उपलब्ध नहीं है।');let r=new R();r.lang=$('#micLang').value;r.onresult=e=>q.value+=e.results[0][0].transcript;r.onerror=()=>note('Mic की अनुमति जाँचें।');r.start();$('#speech').close()}
 
 function reset(){
- chatId='';title='';attachNone();window.speechSynthesis?.cancel();pending?.abort();pending=null;$('#stop').hidden=true;send.disabled=false;messages=[];q.value='';log.replaceChildren();$('#welcome').hidden=false;note(credentials().some(Boolean)?(token?'नई चैट':'नई अस्थायी चैट'):'शुरू करने के लिए अपनी API key जोड़ें।')
+ chatId='';title='';remembered=0;attachNone();window.speechSynthesis?.cancel();pending?.abort();pending=null;$('#stop').hidden=true;send.disabled=false;messages=[];renderCount();q.value='';log.replaceChildren();$('#welcome').hidden=false;note(credentials().some(Boolean)?(token?'नई चैट':'नई अस्थायी चैट'):'शुरू करने के लिए अपनी API key जोड़ें।')
 }
 $('#fresh').onclick=()=>{reset();q.focus()}
 addEventListener('pagehide',()=>{keyBox.querySelectorAll('input').forEach(x=>x.value='');keyBox.close();$('#ytKey').value='';topic.value='';$('#sourceText').value='';studio.close();tools.close();reset()})
@@ -211,11 +242,13 @@ const presets={
 'Image prompt':'इस विषय पर एक विस्तृत original image generation prompt लिखो जिसमें composition, lighting, camera और रंग हों',
 'Video prompts':'इस विचार को 9:16 वीडियो के लिए 5 सीन में बाँटो। हर सीन में एक जैसे किरदार, कैमरा मूवमेंट, संवाद और सेकंड बताओ',
 'Study plan':'इस लक्ष्य और उपलब्ध समय के अनुसार पढ़ाई, अभ्यास, ब्रेक और रिवीजन का प्लान बनाओ',
+'💌 शायरी और मैसेज':'किसी और को भेजने के लिए मीठी, सम्मानजनक व हल्की चुलबुली शायरी या मैसेज के 3 ड्राफ्ट लिखें। सही जगह इमोजी लगाएँ। विषय',
 'YouTube SEO':'इस वीडियो के लिए 5 सटीक टाइटल, एक डिस्क्रिप्शन, टैग और 3 thumbnail text विकल्प दो। ट्रेंड या व्यूज़ का दावा मत करो'
 }
 for(const name of Object.keys(presets))$('#task').add(new Option(name,name))
 function openTools(name){$('#task').value=name||'Summary';tools.showModal()}
 function fillPrompt(text,run=true){
+ if(!checkRoom())return
  if(pending){note('पहले मौजूदा जवाब रोकें।');return}
  if(attachment){note('पहले जुड़ी फ़ाइल हटाएँ।');return}
  q.value=text;q.focus();if(run)$('form').requestSubmit()
@@ -229,7 +262,7 @@ const examples=[
 ]
 function action(el,label,fn){let b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;el.append(b);return b}
 function copyBtn(el,label,value){let b=action(el,label,async()=>{try{await navigator.clipboard.writeText(value);b.textContent='✓ Copied';setTimeout(()=>b.textContent=label,1400)}catch{prompt('टेक्स्ट कॉपी करें',value)}})}
-for(let ex of examples)action($('#samples'),ex[0],()=>{studio.close();if(pending)return;let m={role:'assistant',content:ex.map((v,i)=>'## '+['Title','Hook','Voiceover','Scenes','Caption','Hashtags'][i]+'\n'+v).join('\n\n')};messages.push({role:'user',content:'उदाहरण • '+ex[0]},m);append(m);note('तैयार उदाहरण • केवल इस चैट में')})
+for(let ex of examples)action($('#samples'),ex[0],()=>{studio.close();if(pending||!checkRoom())return;let m={role:'assistant',content:ex.map((v,i)=>'## '+['Title','Hook','Voiceover','Scenes','Caption','Hashtags'][i]+'\n'+v).join('\n\n')};messages.push({role:'user',content:'उदाहरण • '+ex[0]},m);append(m);renderCount();note('तैयार उदाहरण • केवल इस चैट में')})
 function reel(mode){
  const opts=['platform','mood','duration','language'].map(x=>$('#'+x).value).join(' • ')
  let sections=mode==='ideas'?Array.from({length:10},(_,i)=>'Idea '+(i+1)).join(', '):mode==='tags'?'Caption, Hashtags':'Title, Hook, Voiceover, Scenes, Caption, Hashtags'
@@ -259,7 +292,78 @@ $('#export').onclick=()=>{if(!messages.length)return note('पहले चै�
 const settings=$('#settings'),videoPanel=$('#videoPanel'),art=$('#art'),more=$('#more')
 const models={Auto:'Auto','RATHOD 3':'Groq','RATHOD 3.6':'OpenRouter','RATHOD 5.6':'Gemini'}
 const modelName=()=>models[$('#provider').value]
-const modelKeys=p=>credentials().map((k,i)=>p==='Auto'||['Gemini','Gemini','Groq','OpenRouter'][i]===p?k:'')
+const modelKeys=p=>credentials().filter(e=>p==='Auto'||e.provider===p)
+let shared=[],remembered=0
+const chatInfo=$('#chatInfo'),memoryToggle=$('#memoryToggle'),stylePicker=$('#personality')
+const keyList=$('#keyList'),countKeys=()=>keyList.children.length
+function credentials(){
+ const entries=[]
+ for(const el of keyList.children){
+ const key=el.querySelector('input').value.trim()
+ if(key&&!entries.some(e=>e.key===key))entries.push({provider:el.querySelector('select').value,key})
+ }
+ return entries
+}
+function updateKeys(){
+ $('#keyStats').textContent=credentials().length+' अलग keys · '+countKeys()+' / 20 स्लॉट'
+ $('#addKey').disabled=countKeys()>=20
+ $('#sharedStatus').textContent=shared.length?'अकाउंट के लिए सर्वर पर उपलब्ध • '+shared.join(', '):''
+}
+function addSlot(provider='Gemini',focus=true){
+ if(countKeys()>=20)return
+ const el=document.createElement('div');el.className='slot'
+ const sel=document.createElement('select');sel.setAttribute('aria-label','Provider')
+ for(const n of ['Gemini','Groq','OpenRouter'])sel.add(new Option(n,n))
+ sel.value=provider
+ const input=document.createElement('input')
+ input.type='password';input.autocomplete='off';input.maxLength=1024;input.placeholder='API key';input.setAttribute('aria-label','API key')
+ input.oninput=updateKeys
+ const del=document.createElement('button');del.textContent='×';del.setAttribute('aria-label','Remove key')
+ del.onclick=()=>{input.value='';el.remove();updateKeys()}
+ el.append(sel,input,del);keyList.append(el);updateKeys()
+ if(focus)input.focus()
+}
+function defaultSlots(){
+ keyList.replaceChildren()
+ for(const name of ['Gemini','Groq','OpenRouter'])addSlot(name,false)
+}
+function sharedFor(p){return !!token&&shared.some(n=>p==='Auto'||p===n)}
+$('#doneKeys').onclick=()=>{keyBox.close();note(credentials().length?'Keys तैयार हैं। सवाल भेजकर जाँचें।':'कोई निजी key नहीं जोड़ी गई।')}
+$('#addKey').onclick=()=>addSlot()
+$('#clearKeys').onclick=()=>{defaultSlots();note('निजी keys हट गईं।')}
+defaultSlots()
+const fullChat=()=>messages.length>=149
+function renderCount(){
+ const full=fullChat(),left=Math.max(0,150-messages.length)
+ chatInfo.classList.toggle('full',full)
+ $('#msgCount').textContent=messages.length+' / 150'+(full?' · चैट पूरी':left<=10?' · '+left+' बाकी':'')
+ $('#continueChat').hidden=!full;$('#toneQuick').hidden=full;$('#memQuick').hidden=full
+ $('#toneQuick').textContent=stylePicker.selectedOptions[0].textContent.split(' · ')[0]
+ $('#memQuick').textContent=!token?'Guest':memoryToggle.checked?'Memory · '+remembered+'/10':'Memory off'
+ $('#memQuick').title='पिछले जवाब में इस्तेमाल की गई पुरानी चैट'
+ $('#memState').textContent=token?'चालू चैट के अलावा पिछली 10 सेव की गई चैट से चुने हुए हिस्से AI प्रदाता को भेजें। बंद करने पर आगे पुरानी चैट नहीं पढ़ी जाएगी।':'लॉगिन के बाद पुरानी 10 चैट से संदर्भ लिया जा सकता है। Guest चैट सेव नहीं होती।'
+ memoryToggle.disabled=!token
+ q.disabled=full;send.disabled=!!pending||full;$('#files').disabled=full
+ q.placeholder=full?'आगे बात करने के लिए New chat दबाएँ।':'RATHOD AI से कुछ पूछें…'
+}
+function checkRoom(){
+ if(!fullChat())return true
+ renderCount();note('इस चैट की सीमा पूरी हो गई। New chat दबाएँ।');return false
+}
+$('#continueChat').onclick=()=>$('#fresh').click()
+for(const id of ['toneQuick','memQuick'])$('#'+id).onclick=()=>{
+ $('#settingsBtn').click();$('#personality').scrollIntoView({block:'center'})
+}
+stylePicker.onchange=renderCount
+memoryToggle.onchange=()=>{remembered=0;renderCount()}
+function outbound(list){
+ return list.map((m,i)=>{
+ const s=m.content, n=i===list.length-1?6000:i>=list.length-11?3500:1300
+ return {role:m.role,content:s.length<=n?s:s.slice(0,n-201)+'…'+s.slice(-200)}
+ })
+}
+renderCount()
+
 function guestUsage(add=false){
  const d=new Date(Date.now()+19800000),day=d.toISOString().slice(0,10)
  d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7)
@@ -288,7 +392,7 @@ async function refreshUsage(){
  const meter=(label,v,max)=>{const line=document.createElement('div');line.className='meter';line.textContent=label;const count=document.createElement('small');count.textContent=v+' / '+max+' · '+Math.max(0,max-v)+' बाकी';line.append(count);const p=document.createElement('progress');p.max=max;p.value=v;p.setAttribute('aria-label',label);rows.append(line,p)}
  meter('Daily chats',u.daily,30);meter('Weekly chats',u.weekly,150)
  if(token){
- meter('Daily images',u.images,3);meter('Weekly images',u.weekImages,21)
+ shared=u.available||[];updateKeys();meter('Daily images',u.images,3);meter('Weekly images',u.weekImages,21)
  $('#imageUsage').textContent='आज '+(3-u.images)+' / 3 इमेज बाकी'
  const opt=$('#artMode option[value=flux]');opt.hidden=opt.disabled=!u.flux
  }else rows.append('लॉगिन पर रोज़ 3 इमेज मिलती हैं।')
@@ -368,7 +472,7 @@ $('#makeImage').onclick=async()=>{
  const prompt=$('#artPrompt').value.trim(),status=$('#artStatus'),provider=modelName(),keys=modelKeys(provider),kind=mode.value
  if(!prompt){status.textContent='पहले विषय लिखें।';return}
  if(kind==='poster'&&prompt.length>120){status.textContent='पोस्टर के लिए 120 अक्षर तक लिखें।';return}
- if(kind==='draw'&&!keys.some(Boolean)){keyBox.showModal();return}
+ if(kind==='draw'&&!keys.length&&!sharedFor(provider)){keyBox.showModal();return}
  $('#makeImage').disabled=true;status.textContent='बना रहे हैं…'
  try{
  const d=await apiPost('/image',{mode:kind,prompt,...(kind==='draw'?{provider,keys}:{})})
@@ -405,23 +509,23 @@ function readAloud(text){
 
 q.onkeydown=e=>{if(e.key=='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('form').requestSubmit()}}
 $('form').onsubmit=async e=>{
- e.preventDefault();let content=q.value.trim();if(!content||pending)return
+ e.preventDefault();let content=q.value.trim();if(!content||pending||!checkRoom())return
  if(!token){let u=guestUsage();if(u.daily>=30||u.weekly>=150){note('Guest सीमा पूरी हुई। Settings में देखें।');return}}
  if(/^https:\/\/(?:www\.|m\.)?(?:youtube\.com|youtu\.be|instagram\.com)\/\S+$/i.test(content)){
  if(!token)return gate.showModal()
  clearTags();$('#videoURL').value=content;$('#pasteCaption').value='';locked(videoPanel);$('#extract').click();return
  }
  let provider=attachment?'Gemini':modelName(),keys=modelKeys(provider)
- if(!keys.some(Boolean)){note('API key डालने के बाद ↑ दबाएँ।');keyBox.showModal();return}
+ if(!keys.length&&!sharedFor(provider)){note('API key डालने के बाद ↑ दबाएँ।');keyBox.showModal();return}
  let m={role:'user',content},node=append(m),ctrl=pending=new AbortController()
  $('#stop').hidden=false;send.disabled=true;q.value='';note('सोच रहा हूँ…')
  try{
- let res=await fetch('/chat',{method:'POST',signal:ctrl.signal,cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({keys,provider,token,...(attachment?{attachment}:{}),messages:[...messages,m].slice(-12)})})
+ let res=await fetch('/chat',{method:'POST',signal:ctrl.signal,cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({keys,provider,token,...(attachment?{attachment}:{}),style:stylePicker.value,chatId:chatId||null,memory:!!token&&memoryToggle.checked,messages:outbound([...messages,m])})})
  let d=await res.json();if(ctrl!==pending)return
  if(!d.answer)throw Error(d.error||'कोई जवाब नहीं मिला।')
- let a={role:'assistant',content:d.answer};messages.push(m,a);append(a);attachNone();if(!token){guestUsage(true);note(d.name+' · Guest Mode')}else if($('#autoSpeak').checked)readAloud(d.answer)
+ let a={role:'assistant',content:d.answer};messages.push(m,a);remembered=d.remembered||0;append(a);attachNone();if(!token){guestUsage(true);note(d.name+' · Guest Mode')}else if($('#autoSpeak').checked)readAloud(d.answer)
  if(token){note('सेव हो रहा है…');try{await save();note(d.name+' · सेव हो गया')}catch{note('चैट सेव नहीं हुई। लॉगिन और कनेक्शन जाँचें।')}}
  }catch(err){if(ctrl!==pending)return;node.remove();$('#welcome').hidden=!!messages.length;if(!q.value)q.value=content;note(err.name==="AbortError"?"रोक दिया गया।":/[अ-ह]|API/.test(err.message)?err.message:'कनेक्शन जाँचें और दोबारा कोशिश करें।')}
- finally{if(ctrl===pending){pending=null;send.disabled=false;$('#stop').hidden=true}}
+ finally{if(ctrl===pending){pending=null;renderCount();$('#stop').hidden=true}}
 }
 </script></html>

@@ -23,7 +23,7 @@ globalThis.fetch=async (url,opts={})=>{
  return new Response('error',{status:429})
 }
 for(const path of ['/usage','/video','/image'])assert((await call(path,{})).error)
-const chat={keys:['mock','','mock',''],messages:[{role:'user',content:'hello'}],provider:'Auto'}
+const chat={keys:['mock-gemini','','mock-groq',''],messages:[{role:'user',content:'hello'}],provider:'Auto'}
 assert((await call('/chat',chat)).name==='Groq')
 assert.equal(chats,0)
 assert((await call('/chat',{...chat,...member,provider:'Gemini'})).error)
@@ -44,3 +44,38 @@ for(let n=2;n<=3;n++)assert.equal((await call('/image',{...member,mode:'poster',
 assert((await call('/image',{...member,mode:'poster',prompt:'mountain'})).error)
 assert.equal(images,3)
 console.log('PASS: model selector, guest gates, provider fallback, attachments, link metadata, image and chat counters')
+const slots=Array.from({length:20},(_,n)=>({provider:'Groq',key:'fake-slot-'+n}))
+let calls=0,recalls=0,trace
+const mock=globalThis.fetch
+globalThis.fetch=async(url,opts)=>{
+ if(url.endsWith('/rpc/rathod_recall')){
+   recalls++;return Response.json(Array.from({length:11},(_,n)=>({opening:'old-chat-'+n,relevant:'API key: privatevalue'})))
+ }
+ if(url.includes('groq')){
+   calls++;trace=JSON.parse(opts.body)
+   if(calls<20)return new Response('invalid',{status:401})
+   return Response.json({choices:[{message:{content:'ok'}}]})
+ }
+ return mock(url,opts)
+}
+let long=Array.from({length:149},(_,n)=>({role:n%2?'assistant':'user',content:n===4?'blueberry project':n===148?'Tell me about blueberry':'Hi '+n}))
+const msg={...member,provider:'Groq',style:'funny',memory:true,keys:slots,messages:long}
+let r=await call('/chat',msg)
+assert.equal(r.answer,'ok')
+assert.equal(calls,20)
+assert.equal(r.remembered,10)
+assert.match(trace.messages[0].content,/witty/)
+assert.match(JSON.stringify(trace),/old-chat-9/)
+assert.doesNotMatch(JSON.stringify(trace),/old-chat-10|privatevalue/)
+assert.match(JSON.stringify(trace),/blueberry project/)
+assert((await call('/chat',{...msg,messages:[...long,long[0]]})).error)
+assert((await call('/chat',{...msg,keys:[...slots,slots[0]]})).error)
+await call('/chat',{...msg,memory:false})
+await call('/chat',{...msg,token:''})
+assert.equal(recalls,1)
+assert.doesNotMatch(JSON.stringify(trace),/old-chat/)
+const sharedEnv={RATHOD_KEYS:JSON.stringify(slots)}
+const sharedCall=async token=>await(await app.fetch(new Request(origin+'/chat',{method:'POST',headers:{origin,'content-type':'application/json'},body:JSON.stringify({...msg,keys:[],memory:false,token})}),sharedEnv)).json()
+assert((await sharedCall('')).error)
+assert.equal((await sharedCall('valid')).answer,'ok')
+console.log('PASS: 20 slots, fallbacks, memory opt-in, 10-chat retrieval, 150-message limit, tone and member-only server keys')
