@@ -6,7 +6,7 @@
 main{background:radial-gradient(ellipse at 50% 36%,#22212f 0%,#16171b 53%)}header{padding:16px 4%;border-bottom:1px solid #ffffff0c}header b{font-size:17px}header button,header select,footer button{font-size:14px}#connect{margin-left:auto;background:#b8adff;color:#171621;font-weight:600;padding:10px 16px}
 #fresh{border:1px solid #393940}#welcome{padding:20px 0}h1{margin:15px 0 24px}.badge{color:#c9c0ff;border-radius:40px;background:#ab99ff14;border:1px solid #ab99ff33;padding:6px 12px;font-size:13px}#welcome button{background:#ffffff03;padding:12px 16px}footer{color:#cbcbd6}#status{padding:14px 8px 18px;min-height:50px}form{margin-top:10px}dialog{max-height:90dvh;overflow:auto}#notice{font-size:13px;color:#c0bbd5;text-align:center;margin:10px auto}#welcome svg{display:block;margin:0 auto 18px}#welcome button:hover{background:#ffffff0b}article{padding-top:16px}pre{white-space:pre-wrap}button:focus-visible{outline:2px solid #b8adff}
 @media(max-width:540px){header b{font-size:14px}header{padding:12px 3%}#connect,#fresh{font-size:12px;padding:9px}#welcome button{padding:8px;font-size:12px}#welcome svg{width:60px}footer select{max-width:116px}}
-</style><main><header><b>RATHOD <i>AI</i></b><select id=provider aria-label="Model"><option>Auto</option><option>RATHOD 3</option><option>RATHOD 3.6</option><option>RATHOD 5.6</option></select><button id=fresh aria-label="New chat">＋ New chat</button><button id=account>Login</button><button id=settingsBtn aria-label="Settings" title="Settings">⚙</button></header>
+</style><main><header><b>RATHOD <i>AI</i></b><select id=provider aria-label="Model"><option>Auto</option><option>RATHOD 3</option><option>RATHOD 3.6</option><option>RATHOD 5.6</option><option disabled>RATHOD 4.0</option><option disabled>RATHOD 6.0</option><option disabled>RATHOD 7.0</option><option disabled>RATHOD Voice</option></select><button id=fresh aria-label="New chat">＋ New chat</button><button id=account>Login</button><button id=settingsBtn aria-label="Settings" title="Settings">⚙</button></header>
 <section><div id=welcome>
 <svg viewBox="0 0 100 100" fill="none" stroke="#b2a2ff" stroke-width="5"><ellipse cx="50" cy="50" rx="42" ry="21" transform="rotate(45 50 50)"/><ellipse cx="50" cy="50" rx="42" ry="21" transform="rotate(-45 50 50)"/><circle cx="50" cy="50" r="6" fill="#edeaff"/></svg>
 <span class=badge>◌　Guest Mode</span><h1>आज क्या करना है?</h1>
@@ -105,7 +105,7 @@ dialog button{min-height:40px}dialog a{color:#cfbfff}dialog .close{font-size:16p
 <div id=memBox><label><input type=checkbox id=memoryToggle disabled> Memory · पिछली 10 चैट</label><p id=memState></p>
 <small>150 मैसेज में आपके सवाल और जवाब दोनों गिने जाते हैं। New chat से यह काउंटर फिर शुरू होता है। दैनिक और साप्ताहिक सीमाएँ वही रहती हैं।</small></div>
 <h3>RATHOD Models</h3>
-<p>Auto · उपलब्ध keys के अनुसार Gemini → Groq → OpenRouter<br>RATHOD 3 · Groq / Llama 3.3 70B<br>RATHOD 3.6 · OpenRouter Free<br>RATHOD 5.6 · Gemini Flash, फोटो, PDF और ऑडियो</p>
+<p>Auto · उपलब्ध keys के अनुसार Gemini → Groq → OpenRouter<br>RATHOD 3 · Groq / Llama 3.3 70B<br>RATHOD 3.6 · OpenRouter Free<br>RATHOD 5.6 · Gemini Flash, फोटो, PDF और ऑडियो</p><p>Cloudflare · लॉगिन और कनेक्शन के बाद<br>4.0 · Qwen 3 30B<br>6.0 · Qwen 3.8 27B<br>7.0 · Llama 3.3 70B<br>Voice · Whisper ट्रांसक्रिप्शन<br>Image Studio · FLUX</p>
 <button id=connect class=primary>API keys</button><button id=refreshUsage>Refresh usage</button>
 <h3>Voice</h3><label><input type=checkbox id=autoSpeak> जवाब अपने आप सुनाएँ</label>
 <label>Mic की भाषा<select id=micLang><option value=hi-IN>हिंदी</option><option value=en-IN>English (India)</option><option value=en-US>English (US)</option></select></label>
@@ -181,7 +181,7 @@ async function auth(signup){
  $('#password').value=''
  if(!data.access_token){info.textContent='ईमेल में पुष्टि लिंक खोलें, फिर यहाँ लॉगिन करें।';return}
  token=data.access_token;memoryToggle.checked=$('#useMemory').checked;reset();refreshUsage();gate.close();account.textContent='My chats';$('.badge').textContent='मेरी निजी चैट'
- $('#notice').textContent='चैट अकाउंट में सेव होगी। फ़ाइल Gemini को भेजी जाएगी।'
+ $('#notice').textContent='चैट अकाउंट में सेव होगी। ऑडियो Voice में Cloudflare को, बाकी फ़ाइलें Gemini को जाएँगी।'
  note('लॉगिन सफल • पुरानी चैट के लिए My chats खोलें।')
  }catch(e){info.textContent=e.message}
 }
@@ -216,7 +216,7 @@ $('#files').onclick=()=>token?$('#upload').click():gate.showModal()
 $('#upload').onchange=async e=>{
  const f=e.target.files[0];if(!f)return
  if(f.size>4*1024*1024||!['application/pdf','image/png','image/jpeg','image/webp','audio/mpeg','audio/mp3','audio/wav','audio/ogg','audio/aac','audio/flac','audio/mp4','audio/m4a'].includes(f.type)){attachNone();note('फोटो, ऑडियो या PDF चुनें, अधिकतम 4 MB।');return}
- attachment=null;previewAsset(null);$('#remove').hidden=true;const reader=new FileReader();reader.onerror=()=>{attachNone();note('फ़ाइल पढ़ नहीं सके।')};reader.onload=()=>{if(e.target.files[0]!==f)return;attachment={mimeType:f.type,data:reader.result.split(',')[1]};$('#remove').hidden=false;$('#remove').textContent=f.name+' ×';previewAsset(f);$('#provider').value='RATHOD 5.6';if(!q.value)q.value=f.type.startsWith('audio/')?'इस ऑडियो को सुनकर उसका ट्रांसक्रिप्ट और हिंदी सार दीजिए।':f.type.startsWith('image/')?'इस फोटो में क्या दिख रहा है? विस्तार से समझाएँ।':'इस PDF का सार दीजिए।';q.focus()};reader.readAsDataURL(f)
+ attachment=null;previewAsset(null);$('#remove').hidden=true;const reader=new FileReader();reader.onerror=()=>{attachNone();note('फ़ाइल पढ़ नहीं सके।')};reader.onload=()=>{if(e.target.files[0]!==f)return;attachment={mimeType:f.type,data:reader.result.split(',')[1]};$('#remove').hidden=false;$('#remove').textContent=f.name+' ×';previewAsset(f);$('#provider').value=f.type.startsWith('audio/')&&shared.includes('Voice')?'RATHOD Voice':'RATHOD 5.6';if(modelName()==='Voice')q.value='इस ऑडियो का ट्रांसक्रिप्ट लिखें।';else if(!q.value)q.value=f.type.startsWith('audio/')?'इस ऑडियो को सुनकर उसका ट्रांसक्रिप्ट और हिंदी सार दीजिए।':f.type.startsWith('image/')?'इस फोटो में क्या दिख रहा है? विस्तार से समझाएँ।':'इस PDF का सार दीजिए।';q.focus()};reader.readAsDataURL(f)
 }
 $('#remove').onclick=attachNone
 $('#voice').onclick=()=>{if(!token)return gate.showModal();$('#speech').showModal();loadSounds()}
@@ -290,7 +290,7 @@ function append(m){
 $('#stop').onclick=()=>pending?.abort()
 $('#export').onclick=()=>{if(!messages.length)return note('पहले चैट शुरू करें।');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([messages.map(m=>(m.role==='user'?'You':'RATHOD AI')+'\n'+m.content).join('\n\n')],{type:'text/plain;charset=utf-8'}));a.download='Rathod-Chat.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 const settings=$('#settings'),videoPanel=$('#videoPanel'),art=$('#art'),more=$('#more')
-const models={Auto:'Auto','RATHOD 3':'Groq','RATHOD 3.6':'OpenRouter','RATHOD 5.6':'Gemini'}
+const models={Auto:'Auto','RATHOD 3':'Groq','RATHOD 3.6':'OpenRouter','RATHOD 5.6':'Gemini','RATHOD 4.0':'CF4','RATHOD 6.0':'CF6','RATHOD 7.0':'CF7','RATHOD Voice':'Voice'}
 const modelName=()=>models[$('#provider').value]
 const modelKeys=p=>credentials().filter(e=>p==='Auto'||e.provider===p)
 let shared=[],remembered=0
@@ -392,7 +392,9 @@ async function refreshUsage(){
  const meter=(label,v,max)=>{const line=document.createElement('div');line.className='meter';line.textContent=label;const count=document.createElement('small');count.textContent=v+' / '+max+' · '+Math.max(0,max-v)+' बाकी';line.append(count);const p=document.createElement('progress');p.max=max;p.value=v;p.setAttribute('aria-label',label);rows.append(line,p)}
  meter('Daily chats',u.daily,30);meter('Weekly chats',u.weekly,150)
  if(token){
- shared=u.available||[];updateKeys();meter('Daily images',u.images,3);meter('Weekly images',u.weekImages,21)
+ shared=u.available||[];if(u.flux)shared.push('Voice')
+ for(const option of $('#provider').options){const id=models[option.value];if(id.startsWith('CF')||id==='Voice')option.disabled=!shared.includes(id)}
+ updateKeys();meter('Daily images',u.images,3);meter('Weekly images',u.weekImages,21)
  $('#imageUsage').textContent='आज '+(3-u.images)+' / 3 इमेज बाकी'
  const opt=$('#artMode option[value=flux]');opt.hidden=opt.disabled=!u.flux
  }else rows.append('लॉगिन पर रोज़ 3 इमेज मिलती हैं।')
@@ -515,7 +517,8 @@ $('form').onsubmit=async e=>{
  if(!token)return gate.showModal()
  clearTags();$('#videoURL').value=content;$('#pasteCaption').value='';locked(videoPanel);$('#extract').click();return
  }
- let provider=attachment?'Gemini':modelName(),keys=modelKeys(provider)
+ if(modelName()==='Voice'&&!attachment?.mimeType.startsWith('audio/'))return note('RATHOD Voice के लिए ऑडियो फ़ाइल जोड़ें।')
+ let provider=attachment&&modelName()!=='Voice'?'Gemini':modelName(),keys=modelKeys(provider)
  if(!keys.length&&!sharedFor(provider)){note('API key डालने के बाद ↑ दबाएँ।');keyBox.showModal();return}
  let m={role:'user',content},node=append(m),ctrl=pending=new AbortController()
  $('#stop').hidden=false;send.disabled=true;q.value='';note('सोच रहा हूँ…')
@@ -523,7 +526,7 @@ $('form').onsubmit=async e=>{
  let res=await fetch('/chat',{method:'POST',signal:ctrl.signal,cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({keys,provider,token,...(attachment?{attachment}:{}),style:stylePicker.value,chatId:chatId||null,memory:!!token&&memoryToggle.checked,messages:outbound([...messages,m])})})
  let d=await res.json();if(ctrl!==pending)return
  if(!d.answer)throw Error(d.error||'कोई जवाब नहीं मिला।')
- let a={role:'assistant',content:d.answer};messages.push(m,a);remembered=d.remembered||0;append(a);attachNone();if(!token){guestUsage(true);note(d.name+' · Guest Mode')}else if($('#autoSpeak').checked)readAloud(d.answer)
+ let a={role:'assistant',content:d.answer};messages.push(m,a);remembered=d.remembered||0;append(a);attachNone();if(d.name==='RATHOD Voice')$('#provider').value='Auto';if(!token){guestUsage(true);note(d.name+' · Guest Mode')}else if($('#autoSpeak').checked)readAloud(d.answer)
  if(token){note('सेव हो रहा है…');try{await save();note(d.name+' · सेव हो गया')}catch{note('चैट सेव नहीं हुई। लॉगिन और कनेक्शन जाँचें।')}}
  }catch(err){if(ctrl!==pending)return;node.remove();$('#welcome').hidden=!!messages.length;if(!q.value)q.value=content;note(err.name==="AbortError"?"रोक दिया गया।":/[अ-ह]|API/.test(err.message)?err.message:'कनेक्शन जाँचें और दोबारा कोशिश करें।')}
  finally{if(ctrl===pending){pending=null;renderCount();$('#stop').hidden=true}}

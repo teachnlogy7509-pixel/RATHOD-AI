@@ -22,3 +22,6 @@ Personal API keys entered in Settings are session-only. Choose the correct provi
 Apply 20261230000300_recall.sql after the initial migrations. Memory is opt-in for the current login session. The database returns excerpts from the ten newest other chats owned by the authenticated account. Excerpts can go to the AI provider including fallback providers. Turn Memory off to stop future retrieval. Deleting an old chat removes it from future recall, but does not remove text already copied into other chats. Selecting New chat clears the active thread and leaves account quotas unchanged. Older threads stay in history. Guest chats cannot use cross-chat recall.
 
 Each thread allows 150 individual messages (75 complete exchanges). The model receives selected context, not a verbatim archive. File bytes are not remembered. Style presets apply to chat and file answers. Writer drafts messages for other people.
+
+## Cloudflare
+Use a Workers AI binding named AI on a Cloudflare deployment or provide CF_ACCOUNT_ID and CF_AI_TOKEN as private server environment variables. Keep paid services disabled. After login, shared AI models use the account quota. Auto may send context to Cloudflare if other routes fail. RATHOD Voice transcribes an audio file, while Gemini handles questions about the audio. Never commit tokens.
