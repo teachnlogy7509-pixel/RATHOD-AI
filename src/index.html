@@ -13,7 +13,12 @@ main{background:radial-gradient(ellipse at 50% 36%,#22212f 0%,#16171b 53%)}heade
 .messageCopy:before{transform:translate(-2px,-2px);clip-path:polygon(0 0,100% 0,100% 22%,23% 22%,23% 100%,0 100%)}
 .messageCopy.copied:before{display:none}
 .messageCopy.copied:after{width:8px;height:15px;border-width:0 2px 2px 0;border-radius:0;transform:translateY(-2px) rotate(45deg);color:#8ce5bf}
-</style><main><header><b>RATHOD <i>AI</i></b><select id=provider aria-label="Model"><option>Auto</option><option>RATHOD 3</option><option>RATHOD 3.6</option><option>RATHOD 5.6</option></select><button id=fresh aria-label="New chat">＋ New chat</button><button id=account>Login</button><button id=settingsBtn aria-label="Settings" title="Settings">⚙</button></header>
+#voiceAssistant{display:grid;place-items:center;width:42px;height:42px;flex-shrink:0;background:#29283c;border:1px solid #48445f;border-radius:50%}
+#voiceAssistant:hover{background:#37354b}#voiceAssistant img{display:block}
+#bar:not(:has(button:not([hidden]))){display:none}
+#speech{max-width:390px}#speech #dictate{display:block;width:100%;margin:14px 0;padding:14px;font-weight:600;background:#c3b5ff;color:#201932}
+#speech #dictate.active{background:#ffc7bb}#speech #autoSpeak{width:auto}#speech #voiceStatus{min-height:22px;color:#ddd6fe}
+</style><main><header><b>RATHOD <i>AI</i></b><select id=provider aria-label="Model"><option>Auto</option><option>RATHOD 3</option><option>RATHOD 3.6</option><option>RATHOD 5.6</option></select><button id=fresh aria-label="New chat">＋ New chat</button><button id=account>Login</button><button id=voiceAssistant aria-label="Voice assistant" title="Voice assistant" aria-haspopup="dialog"><img alt="" width="26" height="26" src="data:image/webp;base64,UklGRoAFAABXRUJQVlA4WAoAAAAQAAAAVwAAVwAAQUxQSNkCAAABkATbtmk7+zwjtm3btm27adu2bdu2nbRsW9/+u/Lv4b0nTiMiHLhtG0nKTHZTXO6N+QL8szei7Ut+Y9eHK3e14gm4E0ysXyCEItPS16Ffj1bWqR2aZPsQYxGflGZSCdElqVt0rGG40alNo4TCthZpHqQDvcy5h+FV9p8gREA2zc4i5249AwGcsSN68fo7wrxEkyyvc+gxPiR+IgeAMAthBFlJ1skXrq+pYBNVZJAtTtDaijbupjWXPJcREd+2EJDDEHSFEtTSKlxrkOrC7czCfeNcRQu6mwXM+iOSl+0F3Yfo1qIskPUZI6g9JZHKa+YLpQKYPvTl75s4in9lRAywKHeZQFa20JX8xjBIYtiJ+eyWhnpMaoM4iAwO3vnBZTCD3WbCj7vOol0La7oE9OdXJHBUDwqM3b6uezJQNN+kIEQMGOcRwA8kaPoUEaMOZlF0ncLQEBraIY6yvIA4eYGQ3A+Q0rDGrYTvGKP0iE8pKMHNAoMYDR8KKsVpHjDcSy2G7/gso4mNbKBEukfsdZ8WoDRn36gAZBVDVFMTCWAYqFSMrGZpYhZK+7yUAAtc2UCeExWTxYLk/gIsDh6m4xfTKwuXfvJusHkuyU2G64mVKBXA3eczGQ0hVZQgcxhmE3PcwDjqhyDFzVSgZLluoWG3coGQPbIQ8K2IRUT82k713C+09UPIu62FAcw7PyD55MchAZdbOpTvE2+BSvk8AIJzlMvLbAClBIA9c6XSyQBYTLCyJriBvIVhHhLJkveJJXBl9wTi4ruiXxh6m/pRwN2c9ygwtI5RETc5zW1aUFg9U+E9ZGwsGhxOJP7+GBmDBseSgEWWdFkIYvS5QiB0kHQpJaiwFV9ItPnrTZ3TNTVIAL76U+Z0SQWWm/x3mPaQn44jArKL8ltujp0ML7KCZjaXvWiScHJoQlXmzBghTNEgHByAiFGbk4N25qq75vTOHolBR7P7nPD/vwEAVlA4IIACAADwDwCdASpYAFgAPpFGm0mlpCKhJzgK2LASCUAatVXb+M4dtq/MB+yXUA9AD/AdQ76AHlp+xT+1H7ge1nml/Yg3QeAGliZOKDrXw/YXO/gfkgbgf0hjwpO297hZrZOSsUptkYoE8hSMNwqZYxbgZxseRFYyAyxZqzjxM0dCyuzfT9UGhOcXgyoAAP77nMAJH+OsT/yWWd9heTW9Gx228y8Jjm/lkZC6LKGEXStsrTlSziusSHQin7reBPg38kk1OFoBNZWD9I8X5/T1QuooAA5GZdzM14eK0lukQTUGDw5UHC4n8aIdKs41U6CKyO3dyF8VijIn7/NdX2SaGP2n3VfRYwOCEnBsmXAh/G6kIS/5jjohZ4/4VxbKRuimmFjQqRwfKd6oem62lcLP6JZ//t+395KIGyJBcpNKG3U9Mk1+aiH8Qzwm8vYEQunhM1juhIpEG5DmVUu4pvkXCK8RPzaop1g5yB0rrUck4pixqA5vUsDrhklXvM/KIoBgnPzB2OYoMlOoap3hDYDhwJvC/nuplpoeMzrHHPLFTFWodZY0hOiMQbohjYwfvQPK8nABEaPQQKTxjcrD3SELpuysrK2S9IxYPEPn7rngkd/A91gQRudE4NQe4TMpyLpIzAlwZuqsKhnSMDdHHFF5NFS2h4Atd7PdHrIZShKNegui8xeqHEttw4R8BI/S4txtUSnsDz7Pf5VeMbMjGI0SoCKS4vxDA3cboV9ebopoY55/k47de4NIjMh/STLzrYhdF/dxFWhxQL+rgIWg61jqzq55dkBiIL4ia7KU9U28KALN4ym4qrfohayYgZX0oYSYF5+TvbjVEpVkYshUDKmcwAAAAAAA"></button></header>
 <section><div id=welcome>
 <svg viewBox="0 0 100 100" fill="none" stroke="#b2a2ff" stroke-width="5"><ellipse cx="50" cy="50" rx="42" ry="21" transform="rotate(45 50 50)"/><ellipse cx="50" cy="50" rx="42" ry="21" transform="rotate(-45 50 50)"/><circle cx="50" cy="50" r="6" fill="#edeaff"/></svg>
 <h1>आज क्या करना है?</h1>
@@ -24,7 +29,7 @@ main{background:radial-gradient(ellipse at 50% 36%,#22212f 0%,#16171b 53%)}heade
 <button onclick="openTools('NEET Quiz')"><em>◎</em>Study<small>NEET क्विज़ और नोट्स</small></button>
 <button onclick="openTools('Coding help')"><em>‹/›</em>Coding<small>कोड और बग की जाँच</small></button>
 <button onclick="openTools()"><em>＋</em>AI Tools<small>लिखें और अनुवाद करें</small></button></div></div><article></article></section>
-<div id=bar><button onclick="studio.showModal()">Reels</button><button onclick="locked(videoPanel)"># Tags</button><button onclick="locked(art)">✦ Image</button><button hidden id=export>Save TXT</button><button hidden id=stop>■ Stop</button></div>
+<div id=bar><button hidden id=export>Save TXT</button><button hidden id=stop>■ Stop</button></div>
 <div id=chatInfo><button id=toneQuick>✨ Auto</button><button id=memQuick hidden></button><strong id=msgCount aria-live=polite>0 / 150</strong><button hidden id=continueChat>＋ New chat</button></div>
 <form autocomplete=off><div id=asset></div><button hidden type=button id=remove></button><textarea id=q maxlength=6000 autocomplete=off placeholder="RATHOD AI से कुछ पूछें…" required></textarea>
 <footer><button type=button id=files aria-label="Add attachment" aria-haspopup="dialog" aria-controls=attachments>+</button><button type=button id=toolMenu aria-haspopup="dialog" onclick="more.showModal()">Tools</button><button id=send aria-label="Send">↑</button></footer></form>
@@ -69,7 +74,7 @@ dialog .close{float:right;margin:0}dialog hr{border:0;border-top:1px solid #4240
 :root{color-scheme:dark;--lilac:#c3b5ff;--muted:#b0afc2}
 body{background:#101116;font-family:Inter,system-ui,sans-serif}main{background:radial-gradient(ellipse at 50% 28%,#24213a 0%,#14151e 44%,#101116 84%);overflow:hidden}
 header{background:#111219b0;gap:10px;padding:12px max(16px,3vw);flex-wrap:nowrap}header b{letter-spacing:.6px;white-space:nowrap}#provider{background:#262635;font-weight:600;border:1px solid #3d3c4f;padding:10px;font-size:14px;max-width:152px}
-#fresh{margin-left:auto}#settingsBtn{font-size:22px;line-height:1;padding:9px}#account{background:var(--lilac);color:#191625}
+#fresh{margin-left:auto}#voiceAssistant{font-size:22px;line-height:1;padding:9px}#account{background:var(--lilac);color:#191625}
 #starter{width:min(650px,95%);grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 #starter button,#starter button:first-child{padding:15px 16px;min-width:0;position:relative;align-items:start;gap:4px;background:linear-gradient(125deg,#272938,#1d1f2c);border-color:#36384a;transition:.2s}
 #starter button:hover,#starter button:first-child:hover{border-color:#aa92ff;transform:translateY(-2px)}
@@ -90,7 +95,7 @@ dialog button{min-height:40px}dialog a{color:#cfbfff}dialog .close{font-size:16p
 #artStatus,#videoStatus,#settingsNote{color:#c4b8ff}
 #quick{display:grid;grid-template-columns:1fr 1fr}
 @media(max-width:600px){
- header{padding:8px 10px;gap:4px}header b{font-size:12px;letter-spacing:0}#provider{font-size:12px;padding:7px 4px;max-width:115px;min-height:40px}#fresh{font-size:0;padding:0;width:36px;height:38px}#fresh:after{content:'＋';font-size:21px}#settingsBtn{padding:5px;font-size:21px}#account{padding:9px 7px;font-size:12px}
+ header{padding:8px 10px;gap:4px}header b{font-size:12px;letter-spacing:0}#provider{font-size:12px;padding:7px 4px;max-width:115px;min-height:40px}#fresh{font-size:0;padding:0;width:36px;height:38px}#fresh:after{content:'＋';font-size:21px}#voiceAssistant{padding:5px;font-size:21px}#account{padding:9px 7px;font-size:12px}
  #starter{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}#starter button,#starter button:first-child{padding:12px;font-size:14px;gap:4px}#starter em{position:absolute;right:10px;top:10px;font-size:16px}#starter small{font-size:11px}
  #welcome svg{width:46px}#welcome{padding:12px 0}#bar{gap:0;font-size:12px}#bar button{padding:8px 6px}#notice{font-size:11px}#q{padding:6px;min-height:44px}form{padding:8px;border-radius:19px}#status{font-size:12px;padding-top:8px}footer button{font-size:12px;padding:6px}dialog{padding:15px}#send{height:40px;width:40px}.pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pair label{min-width:0}
 }
@@ -144,9 +149,9 @@ dialog button{min-height:40px}dialog a{color:#cfbfff}dialog .close{font-size:16p
 <dialog id=more><button class=close onclick="this.parentElement.close()">✕</button><h2>Tools</h2><div id=quick></div></dialog>
 <dialog id=gate><h2>RATHOD AI</h2><input id=email type=email placeholder="Email" autocomplete=email><input id=password type=password placeholder="Password" autocomplete=current-password><p id=authNote role=status></p><button class=primary onclick="auth(false)">Login</button><button onclick="auth(true)">Sign up</button><button onclick="this.parentElement.close()">Close</button></dialog>
 <dialog id=saved><h2>My chats</h2><button onclick="this.parentElement.close()">Close</button><button id=out>Log out</button><div id=rows></div></dialog>
-<dialog id=speech><h2>Audio</h2><label><input type=checkbox id=autoSpeak> जवाब अपने आप सुनाएँ</label>
+<dialog id=speech><button class=close aria-label="Close" onclick="this.parentElement.close()">✕</button><h2>Voice assistant</h2><button id=dictate>बोलना शुरू करें</button><p id=voiceStatus role=status></p><label><input type=checkbox id=autoSpeak> जवाब अपने आप सुनाएँ</label>
 <label>Mic की भाषा<select id=micLang><option value=hi-IN>हिंदी</option><option value=en-IN>English (India)</option><option value=en-US>English (US)</option></select></label>
-<select id=sounds></select><button id=listen>जवाब सुनें</button><button id=dictate>हिंदी में बोलें</button><button onclick="window.speechSynthesis?.cancel();this.parentElement.close()">Close</button></dialog>
+<select id=sounds></select><button id=listen>जवाब सुनें</button></dialog>
 <input hidden type=file id=upload accept="application/pdf,image/jpeg,image/png,image/webp,audio/mpeg,audio/wav,audio/ogg,audio/mp4,audio/aac,audio/flac,.m4a,.mp3">
 
 <style>
@@ -233,11 +238,45 @@ $('#upload').onchange=async e=>{
  attachment=null;previewAsset(null);$('#remove').hidden=true;const reader=new FileReader();reader.onerror=()=>{attachNone();note('फ़ाइल पढ़ नहीं सके।')};reader.onload=()=>{if(e.target.files[0]!==f)return;attachment={mimeType:f.type,data:reader.result.split(',')[1]};$('#remove').hidden=false;$('#remove').textContent=f.name+' ×';previewAsset(f);$('#provider').value='RATHOD 5.6';if(!q.value)q.value=f.type.startsWith('audio/')?'इस ऑडियो को सुनकर उसका ट्रांसक्रिप्ट और हिंदी सार दीजिए।':f.type.startsWith('image/')?'इस फोटो में क्या दिख रहा है? विस्तार से समझाएँ।':'इस PDF का सार दीजिए।';q.focus()};reader.readAsDataURL(f)
 }
 $('#remove').onclick=attachNone
-function openAudio(){if(!token)return gate.showModal();$('#speech').showModal();loadSounds()}
-function loadSounds(){const sel=$('#sounds'),selected=sel.value;sel.replaceChildren(new Option('Auto · भाषा के अनुसार',''));for(let v of window.speechSynthesis?.getVoices()||[])sel.add(new Option(v.name+' · '+v.lang,v.voiceURI));if([...sel.options].some(o=>o.value===selected))sel.value=selected}
+const voicePanel=$('#speech'),voiceStatus=$('#voiceStatus'),talk=$('#dictate')
+let listening=null,voiceReply=false
+function openAudio(){
+ voicePanel.showModal();loadSounds()
+ talk.disabled=!(window.SpeechRecognition||window.webkitSpeechRecognition)
+ voiceStatus.textContent=talk.disabled?'इस ब्राउज़र में माइक से बोलना उपलब्ध नहीं है।':'बोलना रुकते ही सवाल भेजा जाएगा और जवाब सुनाई देगा।'
+}
+$('#voiceAssistant').onclick=openAudio
+function endListening(){
+ const old=listening;listening=null
+ talk.textContent='बोलना शुरू करें';talk.classList.remove('active')
+ old?.abort()
+}
+voicePanel.onclose=()=>{endListening();window.speechSynthesis?.cancel()}
+
+function loadSounds(){if(!window.speechSynthesis)return;const sel=$('#sounds'),selected=sel.value;sel.replaceChildren(new Option('Auto · भाषा के अनुसार',''));for(let v of window.speechSynthesis?.getVoices()||[])sel.add(new Option(v.name+' · '+v.lang,v.voiceURI));if([...sel.options].some(o=>o.value===selected))sel.value=selected}
 if(window.speechSynthesis)speechSynthesis.onvoiceschanged=loadSounds
 $('#listen').onclick=()=>readAloud(messages.at(-1)?.content||'नमस्ते, मैं राठौड़ ए आई हूँ।')
-$('#dictate').onclick=()=>{let R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return alert('Mic उपलब्ध नहीं है।');let r=new R();r.lang=$('#micLang').value;r.onresult=e=>q.value+=e.results[0][0].transcript;r.onerror=()=>note('Mic की अनुमति जाँचें।');r.start();$('#speech').close()}
+talk.onclick=()=>{
+ if(listening){endListening();voiceStatus.textContent='रोक दिया गया।';return}
+ if(pending||q.value.trim()||attachment||fullChat()){voiceStatus.textContent='पहले मौजूदा चैट का जवाब पूरा होने दें, ड्राफ्ट हटाएँ या नई चैट खोलें।';return}
+ window.speechSynthesis?.cancel()
+ try{
+ const R=window.SpeechRecognition||window.webkitSpeechRecognition
+ const r=listening=new R();r.lang=$('#micLang').value;r.continuous=false;r.interimResults=false
+ talk.textContent='रोकें';talk.classList.add('active');voiceStatus.textContent='सुन रहा हूँ…'
+ r.onerror=e=>{if(listening!==r)return;endListening();voiceStatus.textContent=e.error==='not-allowed'?'माइक्रोफ़ोन की अनुमति दें।':'आवाज़ नहीं मिली। दोबारा कोशिश करें।'}
+ r.onend=()=>{if(listening===r){endListening();voiceStatus.textContent='दोबारा कोशिश करें।'}}
+ r.onresult=e=>{
+ if(listening!==r||!voicePanel.open)return
+ const text=e.results[0][0].transcript.trim()
+ endListening()
+ if(!text)return
+ voicePanel.close();q.value=text;voiceReply=true
+ try{$('form').requestSubmit()}finally{voiceReply=false}
+ }
+ r.start()
+ }catch{endListening();voiceStatus.textContent='माइक शुरू नहीं हुआ।'}
+}
 
 function reset(){
  chatId='';title='';remembered=0;attachNone();window.speechSynthesis?.cancel();pending?.abort();pending=null;$('#stop').hidden=true;send.disabled=false;messages=[];renderCount();q.value='';log.replaceChildren();$('#welcome').hidden=false;note(token?'नई चैट':'')
@@ -311,7 +350,7 @@ function append(m){
  let bar=document.createElement('div');bar.className='actions';root.append(bar);copyBtn(bar,'Copy all',m.content)
  let tags=[...new Set(m.content.match(/#[\p{L}\p{M}\p{N}_]+/gu)||[])]
  if(tags.length)copyBtn(bar,'Copy hashtags',tags.join(' '))
- if(token)action(bar,'▶ सुनें',()=>readAloud(m.content))
+ if(window.speechSynthesis)action(bar,'▶ सुनें',()=>readAloud(m.content))
  action(bar,'Shorter',()=>fillPrompt('इसे संक्षेप में लिखें — '+m.content.slice(0,5700)))
  action(bar,'फिर से',()=>{let prev=messages[messages.indexOf(m)-1];if(prev)fillPrompt(prev.content)})
  }
@@ -345,7 +384,7 @@ function checkRoom(){
 }
 $('#continueChat').onclick=()=>$('#fresh').click()
 for(const id of ['toneQuick','memQuick'])$('#'+id).onclick=()=>{
- $('#settingsBtn').click();$('#personality').scrollIntoView({block:'center'})
+ openSettings();$('#personality').scrollIntoView({block:'center'})
 }
 stylePicker.onchange=renderCount
 memoryToggle.onchange=()=>{if(memoryToggle.checked&&!confirm('Share selected excerpts from your last 10 chats with AI providers?'))memoryToggle.checked=false;remembered=0;renderCount()}
@@ -384,7 +423,7 @@ async function refreshUsage(){
  }
  }catch(e){rows.textContent=e.message;$('#imageUsage').textContent=e.message}
 }
-$('#settingsBtn').onclick=()=>{settings.showModal();refreshUsage()}
+function openSettings(){settings.showModal();refreshUsage()}
 $('#refreshUsage').onclick=refreshUsage
 
 function locked(dialog){
@@ -392,7 +431,7 @@ function locked(dialog){
  dialog.showModal()
  if(dialog===art)refreshUsage()
 }
-for(const [name,fn] of [['Reels Studio',()=>studio.showModal()],['Video Tags',()=>locked(videoPanel)],['Image Studio',()=>locked(art)],['AI Tools',()=>openTools()],['Study',()=>openTools('NEET Quiz')],['Coding',()=>openTools('Coding help')],['Save chat TXT',()=>$('#export').click()],['Audio',openAudio],['Settings',()=>$('#settingsBtn').click()]])action($('#quick'),name,()=>{more.close();fn()})
+for(const [name,fn] of [['Reels Studio',()=>studio.showModal()],['Video Tags',()=>locked(videoPanel)],['Image Studio',()=>locked(art)],['AI Tools',()=>openTools()],['Study',()=>openTools('NEET Quiz')],['Coding',()=>openTools('Coding help')],['Save chat TXT',()=>$('#export').click()],['Voice assistant',openAudio],['Settings',()=>openSettings()]])action($('#quick'),name,()=>{more.close();fn()})
 function videoBlock(label,value){
  if(!value)return
  const box=document.createElement('div');box.className='part'
@@ -483,7 +522,6 @@ function previewAsset(f){
  el.controls=true;el.alt='चुनी हुई फोटो';assetUrl=URL.createObjectURL(f);el.src=assetUrl;$('#asset').append(el)
 }
 function readAloud(text){
- if(!token)return gate.showModal()
  if(!window.speechSynthesis)return note('इस ब्राउज़र में आवाज़ उपलब्ध नहीं है।')
  speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text)
  u.lang=/[\u0900-\u097f]/.test(text)?'hi-IN':'en-IN'
@@ -500,7 +538,7 @@ function guestId(){
 }
 q.onkeydown=e=>{if(e.key=='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('form').requestSubmit()}}
 $('form').onsubmit=async e=>{
- e.preventDefault();let content=q.value.trim();if(!content||pending||!checkRoom())return
+ e.preventDefault();const speakOnce=voiceReply;let content=q.value.trim();if(!content||pending||!checkRoom())return
  if(/^https:\/\/(?:www\.|m\.)?(?:youtube\.com|youtu\.be|instagram\.com)\/\S+$/i.test(content)){
  if(!token)return gate.showModal()
  clearTags();$('#videoURL').value=content;$('#pasteCaption').value='';locked(videoPanel);$('#extract').click();return
@@ -512,7 +550,7 @@ $('form').onsubmit=async e=>{
  let res=await fetch('/chat',{method:'POST',signal:ctrl.signal,cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({provider,token,...(!token?{visitor:guestId()}:{}),...(attachment?{attachment}:{}),style:stylePicker.value,chatId:chatId||null,memory:!!token&&memoryToggle.checked,messages:outbound([...messages,m])})})
  let d=await res.json();if(ctrl!==pending)return
  if(!d.answer)throw Error(d.error||'कोई जवाब नहीं मिला।')
- let a={role:'assistant',content:d.answer};messages.push(m,a);remembered=d.remembered||0;append(a);attachNone();if($('#autoSpeak').checked)readAloud(d.answer)
+ let a={role:'assistant',content:d.answer};messages.push(m,a);remembered=d.remembered||0;append(a);attachNone();if(speakOnce||$('#autoSpeak').checked)readAloud(d.answer)
  if(!token)note('');else{note('सेव हो रहा है…');try{await save();note(d.name+' · सेव हो गया')}catch{note('चैट सेव नहीं हुई। लॉगिन और कनेक्शन जाँचें।')}}
  }catch(err){if(ctrl!==pending)return;node.remove();$('#welcome').hidden=!!messages.length;if(!q.value)q.value=content;note(err.name==="AbortError"?"रोक दिया गया।":/[अ-ह]|API/.test(err.message)?err.message:'कनेक्शन जाँचें और दोबारा कोशिश करें।')}
  finally{if(ctrl===pending){pending=null;renderCount();$('#stop').hidden=true}}

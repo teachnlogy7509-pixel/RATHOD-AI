@@ -130,3 +130,7 @@ assert.doesNotMatch(page,/useMemory|loginMemory|लॉगिन के बाद
 assert.match(page,/<footer>.*id=files.*id=toolMenu.*id=send/)
 for(const kind of ['all','pdf','photo','audio'])assert(page.includes('data-kind='+kind))
 assert.match(page,/id=memoryToggle/)
+assert.match(page,/id=voiceAssistant.*data:image\/webp/)
+assert.doesNotMatch(page,/id=settingsBtn|id=bar>.*>Reels</)
+assert.match(page,/\['Settings',\(\)=>openSettings\(\)\]/)
+assert.match(page,/if\(speakOnce\|\|/)
