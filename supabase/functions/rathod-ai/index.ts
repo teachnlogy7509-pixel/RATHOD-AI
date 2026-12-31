@@ -7,7 +7,10 @@ Deno.serve((req: Request) => {
     const keys = JSON.parse(get("SUPABASE_PUBLISHABLE_KEYS") || "{}");
     publishable = typeof keys.default === "string" ? keys.default : "";
   } catch { /* Fall back to the legacy public anon key. */ }
+  let reserveKey = "";
+  try { reserveKey = JSON.parse(get("SUPABASE_SECRET_KEYS") || "{}").default || ""; } catch {}
   const env = {
+    RESERVE_KEY: reserveKey || get("SUPABASE_SERVICE_ROLE_KEY"),
     SUPABASE_URL: get("SUPABASE_URL"),
     SUPABASE_PUBLIC_KEY: publishable || get("SUPABASE_ANON_KEY"),
     GEMINI_API_KEY: get("GEMINI_API_KEY"),

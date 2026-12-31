@@ -443,10 +443,15 @@ function readAloud(text){
  speechSynthesis.speak(u)
 }
 
+let visitor
+function guestId(){
+ if(visitor)return visitor
+ try{visitor=localStorage.getItem('rathod-visitor')||crypto.randomUUID();localStorage.setItem('rathod-visitor',visitor)}catch{visitor=crypto.randomUUID()}
+ return visitor
+}
 q.onkeydown=e=>{if(e.key=='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('form').requestSubmit()}}
 $('form').onsubmit=async e=>{
  e.preventDefault();let content=q.value.trim();if(!content||pending||!checkRoom())return
- if(!token){gate.showModal();return}
  if(/^https:\/\/(?:www\.|m\.)?(?:youtube\.com|youtu\.be|instagram\.com)\/\S+$/i.test(content)){
  if(!token)return gate.showModal()
  clearTags();$('#videoURL').value=content;$('#pasteCaption').value='';locked(videoPanel);$('#extract').click();return
@@ -456,11 +461,11 @@ $('form').onsubmit=async e=>{
  let m={role:'user',content},node=append(m),ctrl=pending=new AbortController()
  $('#stop').hidden=false;send.disabled=true;q.value='';note('सोच रहा हूँ…')
  try{
- let res=await fetch('/chat',{method:'POST',signal:ctrl.signal,cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({provider,token,...(attachment?{attachment}:{}),style:stylePicker.value,chatId:chatId||null,memory:!!token&&memoryToggle.checked,messages:outbound([...messages,m])})})
+ let res=await fetch('/chat',{method:'POST',signal:ctrl.signal,cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({provider,token,...(!token?{visitor:guestId()}:{}),...(attachment?{attachment}:{}),style:stylePicker.value,chatId:chatId||null,memory:!!token&&memoryToggle.checked,messages:outbound([...messages,m])})})
  let d=await res.json();if(ctrl!==pending)return
  if(!d.answer)throw Error(d.error||'कोई जवाब नहीं मिला।')
  let a={role:'assistant',content:d.answer};messages.push(m,a);remembered=d.remembered||0;append(a);attachNone();if(d.name==='RATHOD Voice')$('#provider').value='Auto';if($('#autoSpeak').checked)readAloud(d.answer)
- if(token){note('सेव हो रहा है…');try{await save();note(d.name+' · सेव हो गया')}catch{note('चैट सेव नहीं हुई। लॉगिन और कनेक्शन जाँचें।')}}
+ if(!token)note('');else{note('सेव हो रहा है…');try{await save();note(d.name+' · सेव हो गया')}catch{note('चैट सेव नहीं हुई। लॉगिन और कनेक्शन जाँचें।')}}
  }catch(err){if(ctrl!==pending)return;node.remove();$('#welcome').hidden=!!messages.length;if(!q.value)q.value=content;note(err.name==="AbortError"?"रोक दिया गया।":/[अ-ह]|API/.test(err.message)?err.message:'कनेक्शन जाँचें और दोबारा कोशिश करें।')}
  finally{if(ctrl===pending){pending=null;renderCount();$('#stop').hidden=true}}
 }

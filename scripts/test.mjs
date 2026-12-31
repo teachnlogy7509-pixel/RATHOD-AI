@@ -105,3 +105,13 @@ assert.equal(recalls,1)
 assert.equal((await call({...chat,provider:'Cerebras'})).status,400)
 assert(quotaActions.includes('read'))
 console.log('PASS: no client key UI, signed-in Worker/Edge proxy, client key rejection, server-only configured models, pre-call quota, 5.6 fallback, media, image/metadata, memory')
+const prior=globalThis.fetch
+env.RESERVE_KEY='mock-reserve'
+let allowed=true
+globalThis.fetch=(url,opts)=>url.endsWith('/rpc/rathod_guest_reserve')?Response.json(allowed):prior(url,opts)
+const guest={...chat,token:'',visitor:crypto.randomUUID()}
+assert.equal((await(await proxyCall('/chat',guest)).json()).name,'Groq')
+for(const extra of [{memory:true},{attachment:{}},{chatId:'other'}])assert.equal((await proxyCall('/chat',{...guest,...extra})).status,401)
+allowed=false
+assert.equal((await proxyCall('/chat',guest)).status,429)
+console.log('PASS: guest chat, privacy and quota')

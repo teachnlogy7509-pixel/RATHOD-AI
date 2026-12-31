@@ -94,20 +94,28 @@ async function imageJob(body,env){
 export default {async fetch(req,env={}){
  if(req.method!=='POST'||!req.headers.get('content-type')?.startsWith('application/json'))return reply({error:'Unavailable'},405)
  const token=req.headers.get('authorization')?.match(/^Bearer ([^\s]+)$/i)?.[1]
- if(!token||token.length>10000)return reply({error:'पहले लॉगिन करें।'},401)
+ const guest=!req.headers.has('authorization')
+ if(!guest&&(!token||token.length>10000))return reply({error:'पहले लॉगिन करें।'},401)
  if(!env.SUPABASE_URL||!env.SUPABASE_PUBLIC_KEY)return reply({error:'सर्वर Auth कनेक्शन उपलब्ध नहीं है।'},503)
  if(Number(req.headers.get('content-length'))>6400000)return reply({error:'फ़ाइल बहुत बड़ी है।'},413)
  try{
  // Authorize with Supabase Auth. A publishable key alone is not a user session.
+ if(!guest){
  const auth=await fetch(env.SUPABASE_URL+'/auth/v1/user',{redirect:'error',signal:AbortSignal.timeout(6000),headers:{apikey:env.SUPABASE_PUBLIC_KEY,Authorization:'Bearer '+token}})
  if(!auth.ok)return reply({error:'दोबारा लॉगिन करें।'},401)
  const user=await auth.json()
  if(!user.id||user.is_anonymous)return reply({error:'पहले ईमेल अकाउंट से लॉगिन करें।'},401)
+ }
+ if(guest&&Number(req.headers.get('content-length'))>300000)return reply({error:'मैसेज छोटा करें।'},413)
  const raw=await req.text()
  if(raw.length>6400000)return reply({error:'फ़ाइल बहुत बड़ी है।'},413)
  const body=JSON.parse(raw)
  if(!body||typeof body!=='object'||Array.isArray(body)||['keys','youtubeKey','token','apiKey','key'].some(k=>Object.hasOwn(body,k)))return reply({error:'निजी API keys स्वीकार नहीं की जातीं।'},400)
  const action=body.action
+ if(guest){
+ if(action!=='chat'||body.attachment||body.memory||body.chatId||typeof body.visitor!=='string'||!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(body.visitor))return reply({error:'पहले लॉगिन करें।'},401)
+ if(raw.length>300000||body.messages?.at?.(-1)?.content?.length>6000)return reply({error:'मैसेज छोटा करें।'},413)
+ }
  if(!['chat','image','usage','video'].includes(action))return reply({error:'Unavailable'},400)
  // Secret names and model endpoints are defined on the server only.
  const available=[...new Set(sharedPool(env).map(x=>x.provider)),...(cloudReady(env)?Object.keys(cloudModels):[])]
@@ -129,6 +137,14 @@ export default {async fetch(req,env={}){
  }
  // Reserve usage atomically BEFORE provider calls. This blocks concurrent quota bypass.
  // Provider failures may consume the slot; no upstream request occurs after quota denial.
+ if(guest){
+ const key=env.RESERVE_KEY
+ if(!key)return reply({error:'अस्थायी चैट उपलब्ध नहीं है।'},503)
+ const limit=await fetch(env.SUPABASE_URL+'/rest/v1/rpc/rathod_guest_reserve',{method:'POST',redirect:'error',headers:{apikey:key,...(key.startsWith('sb_secret_')?{}:{Authorization:'Bearer '+key}),'Content-Type':'application/json'},body:JSON.stringify({visitor_id:body.visitor})})
+ if(!limit.ok)return reply({error:'चैट सीमा जाँच नहीं सके।'},503)
+ if(await limit.json()!==true)return reply({error:'अस्थायी चैट की सीमा पूरी हुई।'},429)
+ return reply(await generate({...body,token:null},env))
+ }
  const usage=await quota(token,action==='image'?'image':'chat',env)
  const safeBody={...body,token}
  const data=action==='image'?await imageJob(safeBody,env):action==='video'?await video(safeBody,env):await generate(safeBody,env)
@@ -220,7 +236,7 @@ async function generate(body,env={},formatOnly=false){
  const {provider,messages,attachment,token,style,chatId}=body
  const problem=validateChat(body)
  if(problem)return {error:problem}
- const useCF=!!token&&cloudReady(env)
+ const useCF=cloudReady(env)
  if(provider==='Voice'&&useCF&&attachment?.mimeType.startsWith('audio/')){
  const result=await cloudRun(env,'@cf/openai/whisper-large-v3-turbo',{audio:attachment.data,task:'transcribe'})
  if(!result?.text?.trim())return {error:'आवाज़ स्पष्ट नहीं मिली।'}
