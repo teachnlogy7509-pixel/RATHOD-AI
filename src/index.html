@@ -149,7 +149,7 @@ dialog button{min-height:40px}dialog a{color:#cfbfff}dialog .close{font-size:16p
 <dialog id=more><button class=close onclick="this.parentElement.close()">✕</button><h2>Tools</h2><div id=quick></div></dialog>
 <dialog id=gate><h2>RATHOD AI</h2><input id=email type=email placeholder="Email" autocomplete=email><input id=password type=password placeholder="Password" autocomplete=current-password><p id=authNote role=status></p><button class=primary onclick="auth(false)">Login</button><button onclick="auth(true)">Sign up</button><button onclick="this.parentElement.close()">Close</button></dialog>
 <dialog id=saved><h2>My chats</h2><button onclick="this.parentElement.close()">Close</button><button id=out>Log out</button><div id=rows></div></dialog>
-<dialog id=speech><button class=close aria-label="Close" onclick="this.parentElement.close()">✕</button><h2>Voice assistant</h2><button id=dictate>बोलना शुरू करें</button><p id=voiceStatus role=status></p><label><input type=checkbox id=autoSpeak> जवाब अपने आप सुनाएँ</label>
+<dialog id=speech><button class=close aria-label="Close" onclick="this.parentElement.close()">✕</button><h2>Voice assistant</h2><button id=dictate>Start voice</button><button hidden id=muteMic>Mute</button> <button hidden id=skipVoice>जवाब रोकें और बोलें</button><p id=voiceStatus role=status></p><label><input type=checkbox id=autoSpeak> जवाब अपने आप सुनाएँ</label>
 <label>Mic की भाषा<select id=micLang><option value=hi-IN>हिंदी</option><option value=en-IN>English (India)</option><option value=en-US>English (US)</option></select></label>
 <select id=sounds></select><button id=listen>जवाब सुनें</button></dialog>
 <input hidden type=file id=upload accept="application/pdf,image/jpeg,image/png,image/webp,audio/mpeg,audio/wav,audio/ogg,audio/mp4,audio/aac,audio/flac,.m4a,.mp3">
@@ -239,43 +239,86 @@ $('#upload').onchange=async e=>{
 }
 $('#remove').onclick=attachNone
 const voicePanel=$('#speech'),voiceStatus=$('#voiceStatus'),talk=$('#dictate')
-let listening=null,voiceReply=false
+const muteMic=$('#muteMic'),skipVoice=$('#skipVoice')
+let session=null,voiceReply=null,listening=null
 function openAudio(){
  voicePanel.showModal();loadSounds()
- talk.disabled=!(window.SpeechRecognition||window.webkitSpeechRecognition)
- voiceStatus.textContent=talk.disabled?'इस ब्राउज़र में माइक से बोलना उपलब्ध नहीं है।':'बोलना रुकते ही सवाल भेजा जाएगा और जवाब सुनाई देगा।'
+ talk.disabled=!(window.SpeechRecognition||window.webkitSpeechRecognition)||!window.speechSynthesis
+ voiceStatus.textContent=talk.disabled?'इस ब्राउज़र में वॉइस मोड उपलब्ध नहीं है।':'हर जवाब के बाद माइक फिर चालू होगा। हर सवाल आपकी चैट लिमिट में गिना जाएगा।'
 }
 $('#voiceAssistant').onclick=openAudio
-function endListening(){
+function stopMic(){
  const old=listening;listening=null
- talk.textContent='बोलना शुरू करें';talk.classList.remove('active')
  old?.abort()
 }
-voicePanel.onclose=()=>{endListening();window.speechSynthesis?.cancel()}
-
+function endCall(msg='कॉल समाप्त हुई।'){
+ const old=session;session=null
+ stopMic();clearTimeout(old?.timer);old?.ctrl?.abort();window.speechSynthesis?.cancel()
+ talk.textContent='Start voice';talk.classList.remove('active')
+ muteMic.hidden=skipVoice.hidden=true;$('#listen').disabled=false
+ voiceStatus.textContent=msg
+}
+voicePanel.onclose=()=>endCall()
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&session)endCall()})
+window.addEventListener('pagehide',()=>{if(session)endCall()})
+function resumeMic(c){
+ if(c!==session||!voicePanel.open||c.speaking||listening)return
+ clearTimeout(c.timer)
+ if(c.muted){voiceStatus.textContent='माइक बंद है।';return}
+ if(c.ctrl){voiceStatus.textContent='जवाब का इंतज़ार है…';return}
+ c.timer=setTimeout(()=>startMic(c),350)
+}
+muteMic.onclick=()=>{
+ const c=session;if(!c)return
+ c.muted=!c.muted;muteMic.textContent=c.muted?'Unmute':'Mute'
+ if(c.muted){clearTimeout(c.timer);stopMic()}
+ resumeMic(c)
+}
+skipVoice.onclick=()=>{
+ const c=session;if(!c)return
+ c.speaking=null;skipVoice.hidden=true;speechSynthesis.cancel()
+ c.muted=false;muteMic.textContent='Mute';resumeMic(c)
+}
 function loadSounds(){if(!window.speechSynthesis)return;const sel=$('#sounds'),selected=sel.value;sel.replaceChildren(new Option('Auto · भाषा के अनुसार',''));for(let v of window.speechSynthesis?.getVoices()||[])sel.add(new Option(v.name+' · '+v.lang,v.voiceURI));if([...sel.options].some(o=>o.value===selected))sel.value=selected}
 if(window.speechSynthesis)speechSynthesis.onvoiceschanged=loadSounds
 $('#listen').onclick=()=>readAloud(messages.at(-1)?.content||'नमस्ते, मैं राठौड़ ए आई हूँ।')
 talk.onclick=()=>{
- if(listening){endListening();voiceStatus.textContent='रोक दिया गया।';return}
- if(pending||q.value.trim()||attachment||fullChat()){voiceStatus.textContent='पहले मौजूदा चैट का जवाब पूरा होने दें, ड्राफ्ट हटाएँ या नई चैट खोलें।';return}
- window.speechSynthesis?.cancel()
+ if(session)return endCall()
+ if(pending||q.value.trim()||attachment||fullChat()){voiceStatus.textContent='पहले जवाब पूरा होने दें, ड्राफ्ट हटाएँ या नई चैट खोलें।';return}
+ speechSynthesis.cancel();session={silent:0}
+ talk.textContent='End call';talk.classList.add('active')
+ muteMic.hidden=false;muteMic.textContent='Mute';$('#listen').disabled=true
+ startMic(session)
+}
+function startMic(c){
+ if(session!==c||c.muted||!voicePanel.open||listening||c.ctrl||c.speaking)return
+ if(fullChat())return endCall('चैट की सीमा पूरी हुई। नई चैट खोलें।')
  try{
  const R=window.SpeechRecognition||window.webkitSpeechRecognition
  const r=listening=new R();r.lang=$('#micLang').value;r.continuous=false;r.interimResults=false
- talk.textContent='रोकें';talk.classList.add('active');voiceStatus.textContent='सुन रहा हूँ…'
- r.onerror=e=>{if(listening!==r)return;endListening();voiceStatus.textContent=e.error==='not-allowed'?'माइक्रोफ़ोन की अनुमति दें।':'आवाज़ नहीं मिली। दोबारा कोशिश करें।'}
- r.onend=()=>{if(listening===r){endListening();voiceStatus.textContent='दोबारा कोशिश करें।'}}
+ voiceStatus.textContent='सुन रहा हूँ…'
+ r.onend=()=>{
+ if(listening!==r)return
+ listening=null
+ if(++c.silent>=3)return endCall('आवाज़ नहीं मिली। फिर से शुरू करें।')
+ resumeMic(c)
+ }
+ r.onerror=e=>{
+ if(listening!==r)return
+ if(e.error==='no-speech')return r.onend()
+ endCall(e.error==='not-allowed'?'माइक्रोफ़ोन की अनुमति दें।':'माइक या कनेक्शन जाँचें।')
+ }
  r.onresult=e=>{
  if(listening!==r||!voicePanel.open)return
  const text=e.results[0][0].transcript.trim()
- endListening()
  if(!text)return
- voicePanel.close();q.value=text;voiceReply=true
- try{$('form').requestSubmit()}finally{voiceReply=false}
+ stopMic();c.silent=0;voiceStatus.textContent='आपने कहा — '+text
+ q.value=text;voiceReply=c
+ try{$('form').requestSubmit()}finally{voiceReply=null}
+ if(!c.ctrl)endCall('चैट में सवाल जाँचें।')
  }
  r.start()
- }catch{endListening();voiceStatus.textContent='माइक शुरू नहीं हुआ।'}
+ }catch{endCall('माइक शुरू नहीं हुआ।')}
 }
 
 function reset(){
@@ -521,12 +564,17 @@ function previewAsset(f){
  let el=document.createElement(f.type.startsWith('image/')?'img':'audio')
  el.controls=true;el.alt='चुनी हुई फोटो';assetUrl=URL.createObjectURL(f);el.src=assetUrl;$('#asset').append(el)
 }
-function readAloud(text){
+function readAloud(text,c){
  if(!window.speechSynthesis)return note('इस ब्राउज़र में आवाज़ उपलब्ध नहीं है।')
  speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text)
  u.lang=/[\u0900-\u097f]/.test(text)?'hi-IN':'en-IN'
  const voice=speechSynthesis.getVoices().find(v=>v.voiceURI===$('#sounds').value)
  if(voice)u.voice=voice
+ if(c){
+ c.speaking=u;skipVoice.hidden=false;voiceStatus.textContent='जवाब सुना रहा हूँ…'
+ u.onend=()=>{if(session!==c||c.speaking!==u)return;c.speaking=null;skipVoice.hidden=true;resumeMic(c)}
+ u.onerror=()=>{if(session===c&&c.speaking===u)endCall('आवाज़ नहीं चली। जवाब चैट में देखें।')}
+ }
  speechSynthesis.speak(u)
 }
 
@@ -538,21 +586,22 @@ function guestId(){
 }
 q.onkeydown=e=>{if(e.key=='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('form').requestSubmit()}}
 $('form').onsubmit=async e=>{
- e.preventDefault();const speakOnce=voiceReply;let content=q.value.trim();if(!content||pending||!checkRoom())return
- if(/^https:\/\/(?:www\.|m\.)?(?:youtube\.com|youtu\.be|instagram\.com)\/\S+$/i.test(content)){
+ e.preventDefault();const call=voiceReply;let content=q.value.trim();if(!content||pending||!checkRoom())return
+ if(!call&&/^https:\/\/(?:www\.|m\.)?(?:youtube\.com|youtu\.be|instagram\.com)\/\S+$/i.test(content)){
  if(!token)return gate.showModal()
  clearTags();$('#videoURL').value=content;$('#pasteCaption').value='';locked(videoPanel);$('#extract').click();return
  }
  let provider=attachment?'Gemini':modelName()
  let m={role:'user',content},node=append(m),ctrl=pending=new AbortController()
+ if(call)call.ctrl=ctrl
  $('#stop').hidden=false;send.disabled=true;q.value='';note('सोच रहा हूँ…')
  try{
  let res=await fetch('/chat',{method:'POST',signal:ctrl.signal,cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({provider,token,...(!token?{visitor:guestId()}:{}),...(attachment?{attachment}:{}),style:stylePicker.value,chatId:chatId||null,memory:!!token&&memoryToggle.checked,messages:outbound([...messages,m])})})
  let d=await res.json();if(ctrl!==pending)return
  if(!d.answer)throw Error(d.error||'कोई जवाब नहीं मिला।')
- let a={role:'assistant',content:d.answer};messages.push(m,a);remembered=d.remembered||0;append(a);attachNone();if(speakOnce||$('#autoSpeak').checked)readAloud(d.answer)
+ let a={role:'assistant',content:d.answer};messages.push(m,a);remembered=d.remembered||0;append(a);attachNone();if(call?session===call:$('#autoSpeak').checked)readAloud(d.answer,call)
  if(!token)note('');else{note('सेव हो रहा है…');try{await save();note(d.name+' · सेव हो गया')}catch{note('चैट सेव नहीं हुई। लॉगिन और कनेक्शन जाँचें।')}}
- }catch(err){if(ctrl!==pending)return;node.remove();$('#welcome').hidden=!!messages.length;if(!q.value)q.value=content;note(err.name==="AbortError"?"रोक दिया गया।":/[अ-ह]|API/.test(err.message)?err.message:'कनेक्शन जाँचें और दोबारा कोशिश करें।')}
- finally{if(ctrl===pending){pending=null;renderCount();$('#stop').hidden=true}}
+ }catch(err){if(ctrl!==pending)return;if(call&&session===call)endCall(/[अ-ह]/.test(err.message)?err.message:'कनेक्शन जाँचें।');node.remove();$('#welcome').hidden=!!messages.length;if(!q.value)q.value=content;note(err.name==="AbortError"?"रोक दिया गया।":/[अ-ह]|API/.test(err.message)?err.message:'कनेक्शन जाँचें और दोबारा कोशिश करें।')}
+ finally{if(ctrl===pending){pending=null;renderCount();$('#stop').hidden=true}if(call){call.ctrl=null;resumeMic(call)}}
 }
 </script></html>

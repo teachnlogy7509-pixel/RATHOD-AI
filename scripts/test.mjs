@@ -133,4 +133,25 @@ assert.match(page,/id=memoryToggle/)
 assert.match(page,/id=voiceAssistant.*data:image\/webp/)
 assert.doesNotMatch(page,/id=settingsBtn|id=bar>.*>Reels</)
 assert.match(page,/\['Settings',\(\)=>openSettings\(\)\]/)
-assert.match(page,/if\(speakOnce\|\|/)
+{
+ const dom={},get=k=>dom[k]??={open:true,value:'',classList:{add(){},remove(){}}}
+ let mic,spoken,tick
+ const api={addEventListener(){},SpeechRecognition:class{start(){mic=this}abort(){}},speechSynthesis:{cancel(){},getVoices(){return []},speak(u){spoken=u}}}
+ const source=page.slice(page.indexOf('const voicePanel='),page.indexOf('function reset()'))+page.slice(page.indexOf('function readAloud('),page.indexOf('let visitor'))
+ new Function('$','window','document','speechSynthesis','SpeechSynthesisUtterance','setTimeout','clearTimeout',`
+ const q={value:''},pending=null,attachment=null,fullChat=()=>false
+ ${source}
+ $('form').requestSubmit=()=>{voiceReply.ctrl={};q.value='';readAloud('hello',voiceReply);const c=voiceReply;Promise.resolve().then(()=>c.ctrl=null)}
+ `)(get,api,api,api.speechSynthesis,class{},fn=>tick=fn,()=>tick=null)
+ get('#dictate').onclick()
+ const first=mic
+ mic.onresult({results:[[{transcript:'hello'}]]})
+ assert(!tick);await Promise.resolve();spoken.onend();tick();assert.notEqual(first,mic)
+ get('#muteMic').onclick();mic.onend();assert(!tick)
+ get('#muteMic').onclick();tick()
+ mic.onresult({results:[[{transcript:'again'}]]})
+ await Promise.resolve();get('#skipVoice').onclick();const late=tick
+ get('#dictate').onclick();const last=mic;late();spoken.onend()
+ assert.equal(last,mic);assert(!tick)
+ console.log('PASS: voice restart, mute, interrupt and end')
+}
