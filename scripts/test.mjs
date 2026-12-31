@@ -79,3 +79,37 @@ const sharedCall=async token=>await(await app.fetch(new Request(origin+'/chat',{
 assert((await sharedCall('')).error)
 assert.equal((await sharedCall('valid')).answer,'ok')
 console.log('PASS: 20 slots, fallbacks, memory opt-in, 10-chat retrieval, 150-message limit, tone and member-only server keys')
+
+let trialStatus=200,trialCalls=0,trialBody
+const previousMock=globalThis.fetch
+globalThis.fetch=async(url,opts)=>{
+ if(url.includes('api.cerebras.ai')){
+  trialCalls++;trialBody=JSON.parse(opts.body)
+  assert.equal(opts.redirect,'error')
+  return trialStatus===200?Response.json({choices:[{message:{content:'trial answer'}}]}):new Response('not available',{status:trialStatus})
+ }
+ return previousMock(url,opts)
+}
+const mixed={provider:'Rathod56',messages:[{role:'user',content:'Explain photosynthesis'}],keys:[{provider:'Gemini',key:'fake-gemini'},{provider:'Cerebras',key:'fake-cerebras'}]}
+assert.equal((await call('/chat',mixed)).name,'Cerebras')
+assert.equal(trialBody.model,'gpt-oss-120b')
+assert.equal(trialCalls,1)
+const onlyTrial={...mixed,keys:mixed.keys.slice(1)}
+assert.equal((await call('/chat',onlyTrial)).answer,'trial answer')
+assert((await call('/chat',{...onlyTrial,provider:'Auto'})).error)
+assert((await call('/chat',{...onlyTrial,provider:'Cerebras'})).error)
+assert((await call('/chat',{...onlyTrial,...member,attachment:{mimeType:'image/jpeg',data:'YQ=='}})).error)
+assert.equal(trialCalls,2)
+trialStatus=402
+assert.match((await call('/chat',onlyTrial)).error,/402/)
+trialStatus=429
+assert.match((await call('/chat',onlyTrial)).error,/429/)
+trialStatus=401
+const before=trialCalls
+assert.match((await call('/chat',{...onlyTrial,keys:[...onlyTrial.keys,{provider:'Cerebras',key:'fake-second-cerebras'}]})).error,/API key/)
+assert.equal(trialCalls,before+1)
+const trialEnv={RATHOD_KEYS:JSON.stringify(onlyTrial.keys)}
+const trialShared=await (await app.fetch(new Request(origin+'/chat',{method:'POST',headers:{origin,'content-type':'application/json'},body:JSON.stringify({...onlyTrial,...member,keys:[]})}),trialEnv)).json()
+assert(trialShared.error)
+assert.equal(trialCalls,before+1)
+console.log('PASS: RATHOD 5.6 Gemini-to-Cerebras text fallback, trial-only personal keys, quota/auth error handling, no attachment or Auto trial requests')

@@ -115,7 +115,8 @@ export default {async fetch(req,env={}){
 const providers={
  Gemini:['https://generativelanguage.googleapis.com/v1beta/openai/chat/completions','gemini-flash-latest'],
  Groq:['https://api.groq.com/openai/v1/chat/completions','llama-3.3-70b-versatile'],
- OpenRouter:['https://openrouter.ai/api/v1/chat/completions','openrouter/free']
+ OpenRouter:['https://openrouter.ai/api/v1/chat/completions','openrouter/free'],
+ Cerebras:['https://api.cerebras.ai/v1/chat/completions','gpt-oss-120b']
 }
 const tones={
  auto:'Adapt to the mood. Use friendly Hindi or Hinglish for casual conversation. Add occasional expressive emojis, playful humor when welcome, and patient empathy when the user is upset.',
@@ -143,13 +144,14 @@ function normalize(keys){
  return pool
 }
 function sharedPool(env){
- try{return normalize(JSON.parse(env.RATHOD_KEYS||'[]'))||[]}catch{return []}
+ try{return (normalize(JSON.parse(env.RATHOD_KEYS||'[]'))||[]).filter(e=>e.provider!=='Cerebras')}catch{return []}
 }
 function ordered(pool,p){
  const result=[]
- for(const name of Object.keys(providers)){
- if(p!=='Auto'&&p!==name)continue
+ const routes=p==='Auto'?['Gemini','Groq','OpenRouter']:p==='Rathod56'?['Gemini','Cerebras']:['Gemini','Groq','OpenRouter'].includes(p)?[p]:[]
+ for(const name of routes){
  const slots=pool.filter(e=>e.provider===name)
+ if(name==='Cerebras'){result.push(...slots.slice(0,1));continue}
  const start=Math.floor(Math.random()*slots.length)
  result.push(...slots.slice(start),...slots.slice(0,start))
  }
@@ -208,8 +210,9 @@ async function generate(body,env={},formatOnly=false){
  }
  const personal=normalize(keys)
  if(!personal)return {error:'अधिकतम 20 सही API keys जोड़ें।'}
- const pool=personal.length?personal:(token?sharedPool(env):[])
- const candidates=ordered(pool,attachment?'Gemini':provider)
+ const route=attachment?'Gemini':provider
+ const personalCandidates=ordered(personal,route)
+ const candidates=personalCandidates.length?personalCandidates:token?ordered(sharedPool(env),route):[]
  const cfNames=useCF&&!attachment?(provider==='Auto'?Object.keys(cloudModels):Object.hasOwn(cloudModels,provider)?[provider]:[]):[]
  if(!cfNames.length&&!candidates.length)return {error:'चुने हुए मॉडल की API key जोड़ें।'}
  const clean=messages.map(({role,content})=>({role,content}))
@@ -232,12 +235,13 @@ async function generate(body,env={},formatOnly=false){
  return {error:'Cloudflare API की अनुमति, मॉडल और फ्री कोटा जाँचें।'}
  }
  if(!candidates.length)return callCF()
- const blocked=new Set(),start=Date.now()
+ const blocked=new Set(),start=Date.now();let cerebrasError=''
  for(const {provider:name,key} of candidates){
  if(blocked.has(name)||Date.now()-start>42000)continue
  const [endpoint,model]=providers[name]
  let target=endpoint,headers={Authorization:'Bearer '+key,'Content-Type':'application/json'}
  let data={model,messages:[{role:'system',content:system},...context]}
+ if(name==='Cerebras')data.max_completion_tokens=formatOnly?2000:1200
  if(attachment){
  target='https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent'
  headers={'x-goog-api-key':key,'Content-Type':'application/json'}
@@ -248,6 +252,7 @@ async function generate(body,env={},formatOnly=false){
  try{
  const r=await fetch(target,{method:'POST',redirect:'error',headers,body:JSON.stringify(data),signal:AbortSignal.timeout(24000)})
  if(!r.ok){
+ if(name==='Cerebras')cerebrasError=r.status===402?'Cerebras: ट्रायल क्रेडिट उपलब्ध नहीं हैं (402)।':r.status===429?'Cerebras: अनुरोध सीमा पूरी हुई (429)।':r.status===401||r.status===403?'Cerebras: API key या अनुमति जाँचें।':'Cerebras: मॉडल या सेवा उपलब्ध नहीं है।'
  if(r.status!==401&&r.status!==403)blocked.add(name)
  continue
  }
@@ -258,5 +263,5 @@ async function generate(body,env={},formatOnly=false){
  }catch{blocked.add(name)}
  }
  if(cfNames.length)return callCF()
- return {error:'जवाब नहीं मिला। API key, मॉडल की उपलब्धता और उसकी लिमिट जाँचें।'}
+ return {error:cerebrasError||'जवाब नहीं मिला। API key, मॉडल की उपलब्धता और उसकी लिमिट जाँचें।'}
 }

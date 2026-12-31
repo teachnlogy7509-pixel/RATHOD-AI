@@ -105,7 +105,7 @@ dialog button{min-height:40px}dialog a{color:#cfbfff}dialog .close{font-size:16p
 <div id=memBox><label><input type=checkbox id=memoryToggle disabled> Memory · पिछली 10 चैट</label><p id=memState></p>
 <small>150 मैसेज में आपके सवाल और जवाब दोनों गिने जाते हैं। New chat से यह काउंटर फिर शुरू होता है। दैनिक और साप्ताहिक सीमाएँ वही रहती हैं।</small></div>
 <h3>RATHOD Models</h3>
-<p>Auto · उपलब्ध keys के अनुसार Gemini → Groq → OpenRouter<br>RATHOD 3 · Groq / Llama 3.3 70B<br>RATHOD 3.6 · OpenRouter Free<br>RATHOD 5.6 · Gemini Flash, फोटो, PDF और ऑडियो</p><p>Cloudflare · लॉगिन और कनेक्शन के बाद<br>4.0 · Qwen 3 30B<br>6.0 · Qwen 3.8 27B<br>7.0 · Llama 3.3 70B<br>Voice · Whisper ट्रांसक्रिप्शन<br>Image Studio · FLUX</p>
+<p>Auto · उपलब्ध keys के अनुसार Gemini → Groq → OpenRouter<br>RATHOD 3 · Groq / Llama 3.3 70B<br>RATHOD 3.6 · OpenRouter Free<br>RATHOD 5.6 · Gemini Flash + Cerebras (वैकल्पिक टेक्स्ट ट्रायल); फोटो, PDF और ऑडियो Gemini पर</p><p>Cloudflare · लॉगिन और कनेक्शन के बाद<br>4.0 · Qwen 3 30B<br>6.0 · Qwen 3.8 27B<br>7.0 · Llama 3.3 70B<br>Voice · Whisper ट्रांसक्रिप्शन<br>Image Studio · FLUX</p>
 <button id=connect class=primary>API keys</button><button id=refreshUsage>Refresh usage</button>
 <h3>Voice</h3><label><input type=checkbox id=autoSpeak> जवाब अपने आप सुनाएँ</label>
 <label>Mic की भाषा<select id=micLang><option value=hi-IN>हिंदी</option><option value=en-IN>English (India)</option><option value=en-US>English (US)</option></select></label>
@@ -151,11 +151,11 @@ dialog button{min-height:40px}dialog a{color:#cfbfff}dialog .close{font-size:16p
 </style>
 <dialog id=keys><button class=close aria-label="Close" onclick="this.parentElement.close()">✕</button>
 <h2>API keys</h2>
-<p>एक key से शुरुआत करें। इन निजी keys को ऐप सेव नहीं करता। पेज रिफ्रेश होने पर फिर डालें।</p>
+<p>एक key से शुरुआत करें। इन निजी keys को ऐप सेव नहीं करता। पेज रिफ्रेश होने पर फिर डालें।</p><small>Cerebras केवल RATHOD 5.6 के टेक्स्ट चैट में उपलब्ध है। यह सीमित ट्रायल है, स्थायी फ्री प्लान नहीं; सिर्फ पात्र, मौजूदा ट्रायल अकाउंट की एक key उपयोग करें। ऐप भुगतान या टॉप-अप नहीं करता और अकाउंट का बैलेंस सत्यापित नहीं कर सकता।</small>
 <div id=keyList></div><small id=keyStats></small>
 <button id=addKey>＋ Add key</button><button id=clearKeys>Clear all</button><button id=doneKeys class=primary>Done</button>
 <p id=sharedStatus></p>
-<small>मैसेज, उपलब्ध मेमोरी और चुनी keys सर्वर से संबंधित AI सेवा तक जाती हैं। Auto में विफलता पर दूसरा प्रदाता भी यही संदर्भ पा सकता है। हर सेवा का अपना कोटा और डेटा नीति है।</small>
+<small>मैसेज, उपलब्ध मेमोरी और चुनी keys सर्वर से संबंधित AI सेवा तक जाती हैं। Auto और 5.6 में विफलता पर दूसरा प्रदाता भी यही संदर्भ पा सकता है। हर सेवा का अपना कोटा और डेटा नीति है।</small>
 </dialog>
 <script>
 const $=s=>document.querySelector(s),log=$('article'),note=t=>$('#status').textContent=t,q=$('#q'),keyBox=$('#keys'),send=$('#send')
@@ -290,9 +290,10 @@ function append(m){
 $('#stop').onclick=()=>pending?.abort()
 $('#export').onclick=()=>{if(!messages.length)return note('पहले चैट शुरू करें।');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([messages.map(m=>(m.role==='user'?'You':'RATHOD AI')+'\n'+m.content).join('\n\n')],{type:'text/plain;charset=utf-8'}));a.download='Rathod-Chat.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 const settings=$('#settings'),videoPanel=$('#videoPanel'),art=$('#art'),more=$('#more')
-const models={Auto:'Auto','RATHOD 3':'Groq','RATHOD 3.6':'OpenRouter','RATHOD 5.6':'Gemini','RATHOD 4.0':'CF4','RATHOD 6.0':'CF6','RATHOD 7.0':'CF7','RATHOD Voice':'Voice'}
+const models={Auto:'Auto','RATHOD 3':'Groq','RATHOD 3.6':'OpenRouter','RATHOD 5.6':'Rathod56','RATHOD 4.0':'CF4','RATHOD 6.0':'CF6','RATHOD 7.0':'CF7','RATHOD Voice':'Voice'}
 const modelName=()=>models[$('#provider').value]
-const modelKeys=p=>credentials().filter(e=>p==='Auto'||e.provider===p)
+const modelProviders=p=>p==='Auto'?['Gemini','Groq','OpenRouter']:p==='Rathod56'?['Gemini','Cerebras']:[p]
+const modelKeys=p=>credentials().filter(e=>modelProviders(p).includes(e.provider))
 let shared=[],remembered=0
 const chatInfo=$('#chatInfo'),memoryToggle=$('#memoryToggle'),stylePicker=$('#personality')
 const keyList=$('#keyList'),countKeys=()=>keyList.children.length
@@ -313,7 +314,7 @@ function addSlot(provider='Gemini',focus=true){
  if(countKeys()>=20)return
  const el=document.createElement('div');el.className='slot'
  const sel=document.createElement('select');sel.setAttribute('aria-label','Provider')
- for(const n of ['Gemini','Groq','OpenRouter'])sel.add(new Option(n,n))
+ for(const n of ['Gemini','Groq','OpenRouter','Cerebras'])sel.add(new Option(n,n))
  sel.value=provider
  const input=document.createElement('input')
  input.type='password';input.autocomplete='off';input.maxLength=1024;input.placeholder='API key';input.setAttribute('aria-label','API key')
@@ -325,9 +326,9 @@ function addSlot(provider='Gemini',focus=true){
 }
 function defaultSlots(){
  keyList.replaceChildren()
- for(const name of ['Gemini','Groq','OpenRouter'])addSlot(name,false)
+ for(const name of ['Gemini','Groq','OpenRouter','Cerebras'])addSlot(name,false)
 }
-function sharedFor(p){return !!token&&shared.some(n=>p==='Auto'||p===n)}
+function sharedFor(p){return !!token&&shared.some(n=>p==='Auto'||modelProviders(p).includes(n))}
 $('#doneKeys').onclick=()=>{keyBox.close();note(credentials().length?'Keys तैयार हैं। सवाल भेजकर जाँचें।':'कोई निजी key नहीं जोड़ी गई।')}
 $('#addKey').onclick=()=>addSlot()
 $('#clearKeys').onclick=()=>{defaultSlots();note('निजी keys हट गईं।')}
