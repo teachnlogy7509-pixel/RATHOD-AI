@@ -24,10 +24,10 @@ main{background:radial-gradient(ellipse at 50% 36%,#22212f 0%,#16171b 53%)}heade
 <button onclick="openTools('NEET Quiz')"><em>◎</em>Study<small>NEET क्विज़ और नोट्स</small></button>
 <button onclick="openTools('Coding help')"><em>‹/›</em>Coding<small>कोड और बग की जाँच</small></button>
 <button onclick="openTools()"><em>＋</em>AI Tools<small>लिखें और अनुवाद करें</small></button></div></div><article></article></section>
-<div id=bar><button onclick="studio.showModal()">Reels</button><button onclick="locked(videoPanel)"># Tags</button><button onclick="locked(art)">✦ Image</button><button onclick="more.showModal()">Tools</button><button hidden id=export>Save TXT</button><button hidden id=stop>■ Stop</button></div>
+<div id=bar><button onclick="studio.showModal()">Reels</button><button onclick="locked(videoPanel)"># Tags</button><button onclick="locked(art)">✦ Image</button><button hidden id=export>Save TXT</button><button hidden id=stop>■ Stop</button></div>
 <div id=chatInfo><button id=toneQuick>✨ Auto</button><button id=memQuick hidden></button><strong id=msgCount aria-live=polite>0 / 150</strong><button hidden id=continueChat>＋ New chat</button></div>
 <form autocomplete=off><div id=asset></div><button hidden type=button id=remove></button><textarea id=q maxlength=6000 autocomplete=off placeholder="RATHOD AI से कुछ पूछें…" required></textarea>
-<footer><button type=button id=files aria-label="Photo, PDF or audio">＋ Photo / PDF / Audio</button><button id=send aria-label="Send">↑</button></footer></form>
+<footer><button type=button id=files aria-label="Add attachment" aria-haspopup="dialog" aria-controls=attachments>+</button><button type=button id=toolMenu aria-haspopup="dialog" onclick="more.showModal()">Tools</button><button id=send aria-label="Send">↑</button></footer></form>
 <div id=status role=status></div></main>
 <style>
 dialog input{width:100%;background:#17181c;margin:5px 0}dialog h2{margin:6px 0}dialog button.primary,#account{background:#b8adff;color:#171621}#rows .row button:first-child{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}#rows .row{min-width:0}#rows button{font-size:12px;padding:7px}#remove{max-width:95%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;color:#b8adff}#notice{max-width:92%}@media(max-width:500px){header{flex-wrap:wrap}#account{font-size:12px;padding:9px}header b{font-size:12px}#connect,#fresh{padding:7px}}
@@ -125,8 +125,24 @@ dialog button{min-height:40px}dialog a{color:#cfbfff}dialog .close{font-size:16p
 <p id=artDesc>आपके टेक्स्ट से एक पहाड़ी लैंडस्केप पोस्टर बनेगा। यह टेम्पलेट है।</p>
 <button class=primary id=makeImage>इमेज बनाएँ</button><button hidden id=downloadPic>Save PNG</button>
 <p id=artStatus role=status></p><canvas id=artCanvas width=1024 height=1024 hidden></canvas></dialog>
+<style>
+#files,#toolMenu{height:44px;border:1px solid #494b5e;background:#2b2d3c;display:grid;place-items:center;color:#ecebf8;padding:0;border-radius:24px}
+#files{width:44px;font:normal 28px/1 system-ui}#toolMenu{padding:0 17px;margin-left:4px;font-size:15px;font-weight:500}
+#files:hover,#toolMenu:hover,#attachments button:hover{background:#3a3b50}
+#attachments{width:min(360px,94vw);padding:16px}#attachments h2{margin:5px 4px 14px;font-size:19px}
+#attachments [data-kind]{width:100%;display:flex;gap:14px;align-items:center;margin:0;border:0;text-align:left;padding:13px 10px;font-size:16px}
+#attachments svg{width:21px;height:21px;color:#c6b9ff;filter:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#attachments small{display:block;margin:10px 10px 2px}#authNote:empty{display:none}
+@media(max-width:600px){#attachments{margin:auto auto max(12px,env(safe-area-inset-bottom))}}
+</style>
+<dialog id=attachments aria-labelledby=attachTitle><button class=close aria-label="Close" onclick="this.parentElement.close()">✕</button><h2 id=attachTitle>Attachments</h2>
+<button data-kind=all><svg viewBox="0 0 24 24" aria-hidden=true><path d="M3 19V5h6l2 3h10v11H3ZM12 11v5m-2.5-2.5h5"/></svg>Add file</button>
+<button data-kind=pdf><svg viewBox="0 0 24 24" aria-hidden=true><path d="M5 3h9l5 5v13H5ZM14 3v6h5M9 13h6m-6 4h4"/></svg>Upload PDF</button>
+<button data-kind=photo><svg viewBox="0 0 24 24" aria-hidden=true><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.6"/><path d="m4 18 5-5 3 3 4-5 5 6"/></svg>Photo</button>
+<button data-kind=audio><svg viewBox="0 0 24 24" aria-hidden=true><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/></svg>Audio</button>
+<small>PDF, photos or audio · 4 MB max</small></dialog>
 <dialog id=more><button class=close onclick="this.parentElement.close()">✕</button><h2>Tools</h2><div id=quick></div></dialog>
-<dialog id=gate><h2>RATHOD AI</h2><p>AI चैट, इमेज, वीडियो टैग, फ़ाइल, वॉइस और चैट हिस्ट्री के लिए लॉगिन करें।</p><input id=email type=email placeholder="Email" autocomplete=email><input id=password type=password placeholder="Password" autocomplete=current-password><label id=loginMemory><input type=checkbox id=useMemory> पिछली 10 चैट के चुने हुए अंश अगले जवाब के लिए AI सेवा को भेजें।</label><p id=authNote role=status>लॉगिन के बाद AI मॉडल उपलब्ध होंगे।</p><button class=primary onclick="auth(false)">Login</button><button onclick="auth(true)">Sign up</button><button onclick="this.parentElement.close()">Close</button></dialog>
+<dialog id=gate><h2>RATHOD AI</h2><input id=email type=email placeholder="Email" autocomplete=email><input id=password type=password placeholder="Password" autocomplete=current-password><p id=authNote role=status></p><button class=primary onclick="auth(false)">Login</button><button onclick="auth(true)">Sign up</button><button onclick="this.parentElement.close()">Close</button></dialog>
 <dialog id=saved><h2>My chats</h2><button onclick="this.parentElement.close()">Close</button><button id=out>Log out</button><div id=rows></div></dialog>
 <dialog id=speech><h2>Audio</h2><label><input type=checkbox id=autoSpeak> जवाब अपने आप सुनाएँ</label>
 <label>Mic की भाषा<select id=micLang><option value=hi-IN>हिंदी</option><option value=en-IN>English (India)</option><option value=en-US>English (US)</option></select></label>
@@ -140,8 +156,8 @@ dialog button{min-height:40px}dialog a{color:#cfbfff}dialog .close{font-size:16p
 #chatInfo.full #continueChat{background:#c4b2ff;color:#201932;font-weight:600;padding:9px 14px}
 #memBox{border:1px solid #414153;padding:12px;border-radius:14px;margin:12px 0}
 #memBox p{margin:5px 0}input[type=checkbox]{accent-color:#bcadff}
-#memBox label,#loginMemory{display:flex;align-items:center;gap:8px}
-#memBox input,#loginMemory input{width:17px;height:17px;flex-shrink:0}
+#memBox label{display:flex;align-items:center;gap:8px}
+#memBox input{width:17px;height:17px;flex-shrink:0}
 #personality{padding:10px}
 #chatInfo [disabled]{opacity:.6}
 @media(max-width:450px){#chatInfo,#chatInfo button{font-size:11px}#chatInfo button{padding:5px 6px}}</style>
@@ -168,7 +184,7 @@ async function auth(signup){
  const data=await request('/auth/v1/'+(signup?'signup':'token?grant_type=password'),'POST',{email,password})
  $('#password').value=''
  if(!data.access_token){info.textContent='ईमेल में पुष्टि लिंक खोलें, फिर यहाँ लॉगिन करें।';return}
- token=data.access_token;memoryToggle.checked=$('#useMemory').checked;reset();refreshUsage();gate.close();account.textContent='My chats'
+ token=data.access_token;memoryToggle.checked=false;reset();refreshUsage();gate.close();account.textContent='My chats'
 
  note('लॉगिन सफल • पुरानी चैट के लिए My chats खोलें।')
  }catch(e){info.textContent=e.message}
@@ -200,7 +216,17 @@ async function showChats(){
  }catch(e){rows.textContent=e.message}
 }
 $('#out').onclick=async()=>{try{await request('/auth/v1/logout?scope=local','POST')}finally{location.reload()}}
-$('#files').onclick=()=>token?$('#upload').click():gate.showModal()
+const attachments=$('#attachments'),uploadInput=$('#upload')
+const accepts={all:uploadInput.accept,pdf:'application/pdf,.pdf',photo:'image/jpeg,image/png,image/webp',audio:'audio/mpeg,audio/wav,audio/ogg,audio/mp4,audio/aac,audio/flac,.m4a,.mp3'}
+$('#files').onclick=()=>attachments.showModal()
+attachments.querySelectorAll('[data-kind]').forEach(button=>button.onclick=()=>{
+ attachments.close()
+ if(!token){info.textContent='Sign in to attach a file.';gate.showModal();return}
+ uploadInput.accept=accepts[button.dataset.kind]
+ uploadInput.value=''
+ uploadInput.click()
+})
+gate.addEventListener('close',()=>{info.textContent=''})
 $('#upload').onchange=async e=>{
  const f=e.target.files[0];if(!f)return
  if(f.size>4*1024*1024||!['application/pdf','image/png','image/jpeg','image/webp','audio/mpeg','audio/mp3','audio/wav','audio/ogg','audio/aac','audio/flac','audio/mp4','audio/m4a'].includes(f.type)){attachNone();note('फोटो, ऑडियो या PDF चुनें, अधिकतम 4 MB।');return}

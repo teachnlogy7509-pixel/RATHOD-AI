@@ -126,3 +126,7 @@ globalThis.fetch=(url,opts)=>{
 }
 assert.deepEqual(await(await proxyCall('/usage',{visitor:guest.visitor,token:''})).json(),{daily:2,weekly:2,sharedDaily:9})
 for(const provider of ['CF4','CF6','CF7','Voice'])assert.equal((await call({...chat,provider})).status,400)
+assert.doesNotMatch(page,/useMemory|loginMemory|लॉगिन के बाद AI मॉडल|Photo \/ PDF \/ Audio/)
+assert.match(page,/<footer>.*id=files.*id=toolMenu.*id=send/)
+for(const kind of ['all','pdf','photo','audio'])assert(page.includes('data-kind='+kind))
+assert.match(page,/id=memoryToggle/)
