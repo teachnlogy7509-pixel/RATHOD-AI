@@ -6,6 +6,13 @@
 main{background:radial-gradient(ellipse at 50% 36%,#22212f 0%,#16171b 53%)}header{padding:16px 4%;border-bottom:1px solid #ffffff0c}header b{font-size:17px}header button,header select,footer button{font-size:14px}
 #fresh{border:1px solid #393940}#welcome{padding:20px 0}h1{margin:15px 0 24px}.badge{color:#c9c0ff;border-radius:40px;background:#ab99ff14;border:1px solid #ab99ff33;padding:6px 12px;font-size:13px}#welcome button{background:#ffffff03;padding:12px 16px}footer{color:#cbcbd6}#status{padding:14px 8px 18px;min-height:50px}form{margin-top:10px}dialog{max-height:90dvh;overflow:auto}#notice{font-size:13px;color:#c0bbd5;text-align:center;margin:10px auto}#welcome svg{display:block;margin:0 auto 18px}#welcome button:hover{background:#ffffff0b}article{padding-top:16px}pre{white-space:pre-wrap}button:focus-visible{outline:2px solid #b8adff}
 @media(max-width:540px){header b{font-size:14px}header{padding:12px 3%}#connect,#fresh{font-size:12px;padding:9px}#welcome button{padding:8px;font-size:12px}#welcome svg{width:60px}footer select{max-width:116px}}
+
+.messageCopy{display:grid;place-items:center;margin:-8px 0 8px auto;width:36px;height:36px;padding:0;color:#bcbecb;border-radius:9px;position:relative}
+.messageCopy:hover{background:#30323d;color:white}
+.messageCopy:before,.messageCopy:after{content:"";position:absolute;box-sizing:border-box;width:13px;height:14px;border:1.6px solid currentColor;border-radius:3px;transform:translate(2px,2px)}
+.messageCopy:before{transform:translate(-2px,-2px);clip-path:polygon(0 0,100% 0,100% 22%,23% 22%,23% 100%,0 100%)}
+.messageCopy.copied:before{display:none}
+.messageCopy.copied:after{width:8px;height:15px;border-width:0 2px 2px 0;border-radius:0;transform:translateY(-2px) rotate(45deg);color:#8ce5bf}
 </style><main><header><b>RATHOD <i>AI</i></b><select id=provider aria-label="Model"><option>Auto</option><option>RATHOD 3</option><option>RATHOD 3.6</option><option>RATHOD 5.6</option><option disabled>RATHOD 4.0</option><option disabled>RATHOD 6.0</option><option disabled>RATHOD 7.0</option><option disabled>RATHOD Voice</option></select><button id=fresh aria-label="New chat">＋ New chat</button><button id=account>Login</button><button id=settingsBtn aria-label="Settings" title="Settings">⚙</button></header>
 <section><div id=welcome>
 <svg viewBox="0 0 100 100" fill="none" stroke="#b2a2ff" stroke-width="5"><ellipse cx="50" cy="50" rx="42" ry="21" transform="rotate(45 50 50)"/><ellipse cx="50" cy="50" rx="42" ry="21" transform="rotate(-45 50 50)"/><circle cx="50" cy="50" r="6" fill="#edeaff"/></svg>
@@ -251,10 +258,26 @@ function reel(mode){
  studio.close();fillPrompt(opts+' — '+(topic.value.trim()||'एक अनोखी जानवरों की कहानी')+'\n'+task+' Use the selected language. Use these exact English headings, each on a new line prefixed with ## and followed by a newline: '+sections+'. No other headings or intro.')
 }
 for(let id of ['createReel','tags','ideas'])$('#'+id).onclick=()=>reel(id)
+function messageCopy(root,value){
+ let timer
+ const button=action(root,'',async()=>{
+  try{await navigator.clipboard.writeText(value)}
+  catch{prompt('टेक्स्ट कॉपी करें',value);return}
+  clearTimeout(timer)
+  render(true)
+  timer=setTimeout(()=>render(false),1400)
+ })
+ function render(done){
+  button.title=done?'Copied':'Copy message'
+  button.setAttribute('aria-label',button.title)
+  button.className='messageCopy'+(done?' copied':'')
+ }
+ render(false)
+}
 function append(m){
  $('#welcome').hidden=true;let root=document.createElement('div');log.append(root)
  function para(parent,t,cls=''){let p=document.createElement('p');p.className=cls;p.textContent=t;parent.append(p)}
- if(m.role==='user'){para(root,m.content,'user');action(root,'Edit',()=>fillPrompt(m.content,false))}
+ if(m.role==='user'){para(root,m.content,'user');messageCopy(root,m.content)}
  else{
  let bits=m.content.split(/^##\s+(Title|Hook|Voiceover|Scenes|Caption|Hashtags|YouTube Tags|Idea \d+)\s*:?\s*$/gim)
  if(bits[0].trim())para(root,bits[0])
