@@ -115,3 +115,14 @@ for(const extra of [{memory:true},{attachment:{}},{chatId:'other'}])assert.equal
 allowed=false
 assert.equal((await proxyCall('/chat',guest)).status,429)
 console.log('PASS: guest chat, privacy and quota')
+assert.doesNotMatch(page,/RATHOD (Voice|[467]\.0)|id=usagePanel hidden/)
+const origFetch=globalThis.fetch
+globalThis.fetch=(url,opts)=>{
+ if(url.includes('/rest/v1/rathod_guest_counts?')){
+ const day=new Date(Date.now()+19800000).toISOString().slice(0,10)
+ return Response.json([{day,calls:url.includes('visitor=eq.')?2:9}])
+ }
+ return origFetch(url,opts)
+}
+assert.deepEqual(await(await proxyCall('/usage',{visitor:guest.visitor,token:''})).json(),{daily:2,weekly:2,sharedDaily:9})
+for(const provider of ['CF4','CF6','CF7','Voice'])assert.equal((await call({...chat,provider})).status,400)

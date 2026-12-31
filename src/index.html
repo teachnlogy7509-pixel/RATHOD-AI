@@ -297,7 +297,7 @@ const settings=$('#settings'),videoPanel=$('#videoPanel'),art=$('#art'),more=$('
 const models={Auto:'Auto','RATHOD 3':'Groq','RATHOD 3.6':'OpenRouter','RATHOD 5.6':'Rathod56'}
 const modelName=()=>models[$('#provider').value]
 const modelProviders=p=>p==='Auto'?['Gemini','Groq','OpenRouter']:p==='Rathod56'?['Gemini','Groq','OpenRouter']:[p]
-let shared=[],remembered=0
+let remembered=0
 const chatInfo=$('#chatInfo'),memoryToggle=$('#memoryToggle'),stylePicker=$('#personality')
 const fullChat=()=>messages.length>=149
 function renderCount(){
@@ -339,19 +339,19 @@ async function apiPost(path,body={}){
  return data
 }
 async function refreshUsage(){
- const rows=$('#usageRows');$('#usagePanel').hidden=false;if(!token){rows.textContent='Daily chats: 30 · Weekly chats: 150. Shared daily guest limit: 150. Sign in to see your account usage and image limits.';return}
+ const rows=$('#usageRows')
  rows.textContent='लोड हो रहा है…'
 
 
  try{
 
- const u=await apiPost('/usage')
+ const u=await apiPost('/usage',token?{}:{visitor:guestId()})
  rows.replaceChildren()
  const meter=(label,v,max)=>{const line=document.createElement('div');line.className='meter';line.textContent=label;const count=document.createElement('small');count.textContent=v+' / '+max+' · '+Math.max(0,max-v)+' बाकी';line.append(count);const p=document.createElement('progress');p.max=max;p.value=v;p.setAttribute('aria-label',label);rows.append(line,p)}
  meter('Daily chats',u.daily,30);meter('Weekly chats',u.weekly,150)
+ if(!token)meter('Shared daily limit',u.sharedDaily,150)
  if(token){
- shared=u.available||[]
- for(const option of $('#provider').options){const id=models[option.value];if(id.startsWith('CF')||id==='Voice')option.disabled=!shared.includes(id)}
+
  meter('Daily images',u.images,3);meter('Weekly images',u.weekImages,21)
  $('#imageUsage').textContent='आज '+(3-u.images)+' / 3 इमेज बाकी'
  const opt=$('#artMode option[value=flux]');opt.hidden=opt.disabled=!u.flux

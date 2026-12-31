@@ -14,7 +14,7 @@ export default {async fetch(req){
  if(!body||typeof body!=='object'||Array.isArray(body))return reply({error:'अनुरोध जाँचें।'},400)
  if(['keys','youtubeKey','apiKey','key'].some(k=>Object.hasOwn(body,k)))return reply({error:'निजी API keys स्वीकार नहीं की जातीं।'},400)
  const {token,...payload}=body
- const guest=token===''&&action==='chat'&&typeof payload.visitor==='string'
+ const guest=token===''&&['chat','usage'].includes(action)&&typeof payload.visitor==='string'
  if(typeof token!=='string'||(!token&&!guest)||token.length>10000||/\s/.test(token))return reply({error:'पहले लॉगिन करें।'},401)
  const r=await fetch(sb.url+'/functions/v1/rathod-ai',{method:'POST',redirect:'error',signal:AbortSignal.timeout(90000),headers:{apikey:sb.publishable,...(guest?{}:{Authorization:'Bearer '+token}),'Content-Type':'application/json'},body:JSON.stringify({...payload,action})})
  const data=await r.json()
