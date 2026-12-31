@@ -1,27 +1,28 @@
 # RATHOD AI
 
-A mobile-first Hindi and English chat app. Guest messages stay in page memory. Only daily and weekly guest counters persist in the browser. Email login enables saved conversations, media and creator tools. Login tokens and provider keys are held in memory.
+A mobile-first Hindi and English AI chat app. Guests can explore tools and built-in examples; sign in to use AI, media, and saved chats. Provider credentials are exclusively server-side in Supabase Edge Function secrets.
 
-## Run locally
+## Build and run
 
-Use Node 22+ and Bash. Run `bash scripts/build.sh`, then `node scripts/test.mjs` and `node scripts/dev.mjs`. Open http://localhost:3000. Tests use simulated providers. Edit src/index.html and src/service.js, then rebuild worker/index.js before deploying. Deploy the worker to a server runtime, not static GitHub Pages.
+Use Node 22+ and Bash. Run `npm run build`, `npm test` and `npm run validate`. The build generates `worker/index.js` and the Edge Function's `service.js`. The Worker serves the page and forwards authenticated requests to the fixed Supabase Edge Function. `npm run dev` serves the app locally and uses the configured Supabase project. Tests mock all external services.
 
-## Configuration
+## Configure Supabase
 
-- Configure Supabase Auth, email confirmation links and the SQL migrations in chronological order on a new project. Set the Supabase URL and publishable key in both source files. Never ship a service role key.
-- Settings → API keys lets visitors supply their own provider keys. RATHOD 3 selects Groq, 3.6 selects OpenRouter Free, 5.6 tries Gemini Flash, then optionally Cerebras for text-only chat. Auto tries Gemini, Groq, then OpenRouter. Prices and provider allowances depend on the visitor's account.
-- The server accepts optional YOUTUBE_API_KEY for YouTube Data API v3, or users can supply it for a single page session. The public metadata fallback can be incomplete. No private video access. Captions can also be pasted. Only the extracted public text and user input are used for AI suggestions.
-- Posters use local Canvas rendering after the signed-in quota check. AI Illustration uses a text model to draw a vector image. Set optional server secrets CF_ACCOUNT_ID and CF_AI_TOKEN for FLUX on Workers AI. Keep billing disabled for a free-only deployment. Do not commit keys or tokens.
-- Guest usage is a browser preference, not an abuse prevention mechanism. Account limits are checked server-side and counted atomically in Supabase before a successful response is returned. For shared provider keys, add upstream rate limiting before opening access. External provider calls may consume provider quota even if the result is rejected or cancelled.
-- Chat limits are 30 per day and 150 per Monday-based week. Images share 3 daily slots across modes. All periods use Asia/Kolkata. Download generated PNGs before closing. Audio, photo and PDF attachments up to 4 MiB go to Gemini. Saved chats include prompts and answers, not original attachments.
+- Configure Supabase Auth and apply the existing SQL migrations in chronological order on a new project. The original project already has the usage and recall RPCs. Use only the public/publishable project key in the frontend configuration.
+- Deploy `supabase/functions/rathod-ai/index.ts` with its generated `service.js`. The function validates the user access token against the project's Auth service before any model or quota operation. It does not accept caller-supplied provider keys or URLs. JWT verification in the function is performed by the Auth API (including current asymmetric signing keys); platform legacy JWT verification may be disabled for this function only.
+- In Supabase Dashboard → Edge Functions → Secrets, configure eligible existing providers as needed. Each value is confidential. Never commit a real key, service-role key, or secret file.
+  - `GEMINI_API_KEY` — Gemini Flash, attachments, RATHOD 5.6
+  - `GROQ_API_KEY` — Groq, RATHOD 3
+  - `OPENROUTER_API_KEY` — OpenRouter free router, RATHOD 3.6
+  - `CF_ACCOUNT_ID`, `CF_AI_TOKEN` — optional configured Workers AI models and FLUX/Whisper
+  - `YOUTUBE_API_KEY` — optional YouTube Data API metadata; public metadata fallback without it
+- Use only accounts and credentials authorized for this deployment and the provider's usage limits, eligibility, and billing terms. No account provisioning, payments or top-ups occur in RATHOD AI. A provider key might have paid billing attached; provider costs and plan limits are separate from app quotas. The personal-only Cerebras trial is not used as a shared public service.
+- Configure the provider's own rate limits/budgets for public deployment. Login and per-member quotas alone are not organization-wide abuse prevention.
 
-## Memory, style and provider slots
+## Models, usage, and privacy
 
-Personal API keys entered in Settings are session-only. Choose the correct provider for each of up to 20 slots. The server also accepts an optional RATHOD_KEYS secret containing a JSON array of up to 20 objects with provider (Gemini, Groq or OpenRouter) and key. Never add real keys to the repository. Only authenticated requests without matching personal keys can use that server pool. A provider rate limit skips to the next provider in Auto or RATHOD 5.6. Other explicit model selections stay with their provider. Cerebras is an optional personal trial route in RATHOD 5.6 only; it is excluded from the shared server key pool and Auto. Only one Cerebras key is attempted per request. The app does not provision provider accounts, pay, or top up credits. Trial eligibility, expiration and account billing depend on the provider; the app cannot confirm a key has trial credits. Attachments continue to use Gemini. Client counters and provider allowances are independent.
+Auto and RATHOD 5.6 text try configured Gemini, Groq, then OpenRouter. Auto may use configured Cloudflare models if these fail. RATHOD 3/3.6 remain provider-specific. Attachments up to 4 MiB go to Gemini; RATHOD Voice supports Cloudflare audio transcription. Settings reports available provider names, never secret values.
 
-Apply 20261230000300_recall.sql after the initial migrations. Memory is opt-in for the current login session. The database returns excerpts from the ten newest other chats owned by the authenticated account. Excerpts can go to the AI provider including fallback providers. Turn Memory off to stop future retrieval. Deleting an old chat removes it from future recall, but does not remove text already copied into other chats. Selecting New chat clears the active thread and leaves account quotas unchanged. Older threads stay in history. Guest chats cannot use cross-chat recall.
+A server-validated signed-in account is required to use AI or fetch media metadata. The existing per-member database RPC reserves quota atomically before an external request, preventing concurrent quota bypass. Chats and video metadata requests share 30 daily / 150 weekly slots, images have 3 daily slots; provider failures may consume a reserved slot. All periods use Asia/Kolkata. Public metadata may be incomplete. No private video access.
 
-Each thread allows 150 individual messages (75 complete exchanges). The model receives selected context, not a verbatim archive. File bytes are not remembered. Style presets apply to chat and file answers. Writer drafts messages for other people.
-
-## Cloudflare
-Use a Workers AI binding named AI on a Cloudflare deployment or provide CF_ACCOUNT_ID and CF_AI_TOKEN as private server environment variables. Keep paid services disabled. After login, shared AI models use the account quota. Auto may send context to Cloudflare if other routes fail. RATHOD Voice transcribes an audio file, while Gemini handles questions about the audio. Never commit tokens.
+Posters use local Canvas rendering after the signed-in quota check. AI Illustration uses a text model for drawing an original vector image. Saved chats include prompts and answers, not attachments. Memory is opt-in; selected excerpts from the ten newest other chats may go to the selected provider and text fallback providers. 150 individual messages are allowed per thread. New chat resets the thread, not the usage counters.

@@ -1,115 +1,107 @@
 import assert from 'node:assert/strict'
-import app from '../worker/index.js'
+import worker from '../worker/index.js'
+import service from '../src/service.js'
 const origin='https://example.org'
-const call=async (route,body)=> (await app.fetch(new Request(origin+route,{method:'POST',headers:{origin,'Content-Type':'application/json'},body:JSON.stringify(body)}))).json()
-const page=await (await app.fetch(new Request(origin))).text()
-assert.equal(new Set([...page.matchAll(/\bid=([\w-]+)/g)].map(m=>m[1])).has('settingsBtn'),true)
+const env={SUPABASE_URL:'https://mock.supabase.test',SUPABASE_PUBLIC_KEY:'mock-public',GEMINI_API_KEY:'fake-gemini',GROQ_API_KEY:'fake-groq',OPENROUTER_API_KEY:'fake-router',YOUTUBE_API_KEY:'fake-youtube'}
+const page=await (await worker.fetch(new Request(origin))).text()
 for(const name of ['RATHOD 3','RATHOD 3.6','RATHOD 5.6','Auto'])assert(page.includes('<option>'+name+'</option>'))
-const member={token:'test'}
-let images=0,chats=0,requested=[]
-globalThis.fetch=async (url,opts={})=>{
- requested.push(url)
- if(url.endsWith('/rpc/rathod_usage')){
- const {kind}=JSON.parse(opts.body)
- if(kind==='image')images++
- if(kind==='chat')chats++
- return Response.json({daily:chats,weekly:chats,images,weekImages:images,ok:true})
+assert.doesNotMatch(page,/id=keys\b|keyBox|API key|youtubeKey|credentials\(\)/)
+for(const value of Object.values(env))assert(!page.includes(value))
+const request=(body,token='valid')=>new Request('https://mock.supabase.test/functions/v1/rathod-ai',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body)})
+const call=(body,token='valid',config=env)=>service.fetch(request(body,token),config)
+const chat={action:'chat',provider:'Rathod56',messages:[{role:'user',content:'hello'}]}
+let chats=0,images=0,providerCalls=[],quotaActions=[],recalls=0,trace,forceLimit=false,groqStatus=200
+globalThis.fetch=async(url,opts={})=>{
+ if(url.endsWith('/functions/v1/rathod-ai')){
+  assert(!JSON.parse(opts.body).token)
+  return service.fetch(new Request(url,{method:'POST',headers:opts.headers,body:opts.body}),env)
  }
- if(url.includes('www.googleapis.com/youtube'))return Response.json({items:[{snippet:{title:'Short',description:'#abc',tags:['x','y']}}]})
- if(url.includes('instagram.com'))return new Response('<meta property="og:description" content="A &amp; B #India">')
- if(url.includes('youtube.com/watch'))return new Response('<meta content="Reel #abc" property="og:title"><meta property="og:video:tag" content="music">')
- if(url.includes('generateContent'))return Response.json({candidates:[{content:{parts:[{text:'read'}]}}]})
- if(url.includes('groq'))return Response.json({choices:[{message:{content:JSON.stringify({bg:'#111111',shapes:Array(4).fill(['#abc123','M0 1 L4 4 Z'])})}}]})
- return new Response('error',{status:429})
-}
-for(const path of ['/usage','/video','/image'])assert((await call(path,{})).error)
-const chat={keys:['mock-gemini','','mock-groq',''],messages:[{role:'user',content:'hello'}],provider:'Auto'}
-assert((await call('/chat',chat)).name==='Groq')
-assert.equal(chats,0)
-assert((await call('/chat',{...chat,...member,provider:'Gemini'})).error)
-assert.equal(chats,0)
-for(const mimeType of ['audio/mpeg','application/pdf','image/jpeg']){
- const attachment={mimeType,data:'YQ=='}
- assert((await call('/chat',{...chat,attachment})).error)
- assert.equal((await call('/chat',{...chat,...member,attachment})).answer,'read')
-}
-assert.equal(chats,3)
-let v=async(url,youtubeKey)=>call('/video',{...member,url,youtubeKey})
-assert.deepEqual((await v('https://youtu.be/12345678901')).tags,['music'])
-assert.deepEqual((await v('https://youtube.com/shorts/12345678901','demo')).tags,['x','y'])
-assert.equal((await v('https://instagram.com/reel/abCDeF123/')).caption,'A & B #India')
-assert((await v('https://instagram.com.local/reel/abcd/')).error)
-assert((await call('/image',{...member,mode:'draw',keys:chat.keys,provider:'Groq',prompt:'kitten'})).shapes.length===4)
-for(let n=2;n<=3;n++)assert.equal((await call('/image',{...member,mode:'poster',prompt:'mountain'})).usage.images,n)
-assert((await call('/image',{...member,mode:'poster',prompt:'mountain'})).error)
-assert.equal(images,3)
-console.log('PASS: model selector, guest gates, provider fallback, attachments, link metadata, image and chat counters')
-const slots=Array.from({length:20},(_,n)=>({provider:'Groq',key:'fake-slot-'+n}))
-let calls=0,recalls=0,trace
-const mock=globalThis.fetch
-globalThis.fetch=async(url,opts)=>{
+ if(url.endsWith('/auth/v1/user'))return opts.headers.Authorization==='Bearer valid'?Response.json({id:'member',is_anonymous:false}):new Response('invalid',{status:401})
+ if(url.endsWith('/rpc/rathod_usage')){
+  const {kind}=JSON.parse(opts.body);quotaActions.push(kind)
+  if(forceLimit||kind==='chat'&&chats>=30||kind==='image'&&images>=3)return Response.json({daily:chats,weekly:chats,images,weekImages:images,ok:false})
+  if(kind==='chat')chats++
+  if(kind==='image')images++
+  return Response.json({daily:chats,weekly:chats,images,weekImages:images,ok:true})
+ }
  if(url.endsWith('/rpc/rathod_recall')){
-   recalls++;return Response.json(Array.from({length:11},(_,n)=>({opening:'old-chat-'+n,relevant:'API key: privatevalue'})))
+  recalls++
+  return Response.json(Array.from({length:11},(_,n)=>({opening:'old-chat-'+n,relevant:'API key: privatevalue'})))
+ }
+ if(url.includes('www.googleapis.com/youtube')){
+  assert.equal(opts.headers['X-Goog-Api-Key'],env.YOUTUBE_API_KEY)
+  return Response.json({items:[{snippet:{title:'Short',description:'#abc',tags:['x','y']}}]})
+ }
+ if(url.includes('instagram.com'))return new Response('<meta property="og:description" content="A &amp; B #India">')
+ if(url.includes('generateContent')){
+  providerCalls.push('gemini-file')
+  assert.equal(opts.headers['x-goog-api-key'],env.GEMINI_API_KEY)
+  return Response.json({candidates:[{content:{parts:[{text:'read'}]}}]})
+ }
+ if(url.includes('generativelanguage')){
+  providerCalls.push('gemini')
+  assert.equal(opts.headers.Authorization,'Bearer '+env.GEMINI_API_KEY)
+  return new Response('rate limit',{status:429})
  }
  if(url.includes('groq')){
-   calls++;trace=JSON.parse(opts.body)
-   if(calls<20)return new Response('invalid',{status:401})
-   return Response.json({choices:[{message:{content:'ok'}}]})
+  providerCalls.push('groq');trace=JSON.parse(opts.body)
+  assert.equal(opts.headers.Authorization,'Bearer '+env.GROQ_API_KEY)
+  assert(chats>0||images>0)
+  if(groqStatus!==200)return new Response('invalid',{status:groqStatus})
+  return Response.json({choices:[{message:{content:JSON.stringify({bg:'#111111',shapes:Array(4).fill(['#abc123','M0 1 L4 4 Z'])})}}]})
  }
- return mock(url,opts)
+ if(url.includes('openrouter')){
+  providerCalls.push('openrouter')
+  assert.equal(opts.headers.Authorization,'Bearer '+env.OPENROUTER_API_KEY)
+  return Response.json({choices:[{message:{content:'fallback'}}]})
+ }
+ throw Error('unexpected mock request')
 }
+assert.equal((await call(chat,'')).status,401)
+assert.equal((await call(chat,'invalid')).status,401)
+assert.equal((await call({...chat,keys:[{provider:'Gemini',key:'external'}]})).status,400)
+assert.equal((await call({...chat,token:'valid'})).status,400)
+assert.equal((await call({action:'video',url:'https://youtu.be/12345678901',youtubeKey:'external'})).status,400)
+assert.equal(providerCalls.length,0)
+const proxyCall=async(path,body)=>worker.fetch(new Request(origin+path,{method:'POST',headers:{origin,'Content-Type':'application/json'},body:JSON.stringify(body)}))
+assert.equal((await proxyCall('/chat',{...chat,token:''})).status,401)
+assert.equal((await proxyCall('/chat',{...chat,token:'valid',keys:['external']})).status,400)
+assert.equal((await call(chat,'valid',{SUPABASE_URL:env.SUPABASE_URL,SUPABASE_PUBLIC_KEY:env.SUPABASE_PUBLIC_KEY})).status,503)
+assert.equal(chats,0)
+assert.equal((await(await proxyCall('/chat',{...chat,token:'valid'})).json()).name,'Groq')
+assert.deepEqual(providerCalls,['gemini','groq'])
+assert.equal(chats,1)
+groqStatus=429
+assert.equal((await(await call(chat)).json()).answer,'fallback')
+groqStatus=200
+assert.deepEqual(providerCalls.slice(-3),['gemini','groq','openrouter'])
+for(const mimeType of ['audio/mpeg','application/pdf','image/jpeg']){
+ const r=await call({...chat,attachment:{mimeType,data:'YQ=='}})
+ assert.equal((await r.json()).answer,'read')
+ assert.equal(providerCalls.at(-1),'gemini-file')
+}
+assert.equal((await(await call({action:'usage'})).json()).available.join(','),'Gemini,Groq,OpenRouter')
+forceLimit=true
+const before=providerCalls.length
+assert((await(await call(chat)).json()).error)
+assert.equal(providerCalls.length,before)
+forceLimit=false
+assert.deepEqual((await(await call({action:'video',url:'https://youtu.be/12345678901'})).json()).tags,['x','y'])
+assert.equal((await(await call({action:'video',url:'https://instagram.com/reel/abCDeF123/'})).json()).caption,'A & B #India')
+assert.equal((await call({action:'video',url:'https://instagram.com.local/reel/abcd/'})).status,400)
+assert.equal((await(await call({action:'image',mode:'draw',provider:'Groq',prompt:'kitten'})).json()).shapes.length,4)
+for(let n=2;n<=3;n++)assert.equal((await(await call({action:'image',mode:'poster',prompt:'mountain'})).json()).usage.images,n)
+assert((await(await call({action:'image',mode:'poster',prompt:'mountain'})).json()).error)
+assert.equal(images,3)
 let long=Array.from({length:149},(_,n)=>({role:n%2?'assistant':'user',content:n===4?'blueberry project':n===148?'Tell me about blueberry':'Hi '+n}))
-const msg={...member,provider:'Groq',style:'funny',memory:true,keys:slots,messages:long}
-let r=await call('/chat',msg)
-assert.equal(r.answer,'ok')
-assert.equal(calls,20)
+let r=await(await call({...chat,provider:'Groq',memory:true,style:'funny',messages:long})).json()
 assert.equal(r.remembered,10)
 assert.match(trace.messages[0].content,/witty/)
 assert.match(JSON.stringify(trace),/old-chat-9/)
 assert.doesNotMatch(JSON.stringify(trace),/old-chat-10|privatevalue/)
 assert.match(JSON.stringify(trace),/blueberry project/)
-assert((await call('/chat',{...msg,messages:[...long,long[0]]})).error)
-assert((await call('/chat',{...msg,keys:[...slots,slots[0]]})).error)
-await call('/chat',{...msg,memory:false})
-await call('/chat',{...msg,token:''})
+assert.equal((await call({...chat,messages:[...long,long[0]]})).status,400)
 assert.equal(recalls,1)
-assert.doesNotMatch(JSON.stringify(trace),/old-chat/)
-const sharedEnv={RATHOD_KEYS:JSON.stringify(slots)}
-const sharedCall=async token=>await(await app.fetch(new Request(origin+'/chat',{method:'POST',headers:{origin,'content-type':'application/json'},body:JSON.stringify({...msg,keys:[],memory:false,token})}),sharedEnv)).json()
-assert((await sharedCall('')).error)
-assert.equal((await sharedCall('valid')).answer,'ok')
-console.log('PASS: 20 slots, fallbacks, memory opt-in, 10-chat retrieval, 150-message limit, tone and member-only server keys')
-
-let trialStatus=200,trialCalls=0,trialBody
-const previousMock=globalThis.fetch
-globalThis.fetch=async(url,opts)=>{
- if(url.includes('api.cerebras.ai')){
-  trialCalls++;trialBody=JSON.parse(opts.body)
-  assert.equal(opts.redirect,'error')
-  return trialStatus===200?Response.json({choices:[{message:{content:'trial answer'}}]}):new Response('not available',{status:trialStatus})
- }
- return previousMock(url,opts)
-}
-const mixed={provider:'Rathod56',messages:[{role:'user',content:'Explain photosynthesis'}],keys:[{provider:'Gemini',key:'fake-gemini'},{provider:'Cerebras',key:'fake-cerebras'}]}
-assert.equal((await call('/chat',mixed)).name,'Cerebras')
-assert.equal(trialBody.model,'gpt-oss-120b')
-assert.equal(trialCalls,1)
-const onlyTrial={...mixed,keys:mixed.keys.slice(1)}
-assert.equal((await call('/chat',onlyTrial)).answer,'trial answer')
-assert((await call('/chat',{...onlyTrial,provider:'Auto'})).error)
-assert((await call('/chat',{...onlyTrial,provider:'Cerebras'})).error)
-assert((await call('/chat',{...onlyTrial,...member,attachment:{mimeType:'image/jpeg',data:'YQ=='}})).error)
-assert.equal(trialCalls,2)
-trialStatus=402
-assert.match((await call('/chat',onlyTrial)).error,/402/)
-trialStatus=429
-assert.match((await call('/chat',onlyTrial)).error,/429/)
-trialStatus=401
-const before=trialCalls
-assert.match((await call('/chat',{...onlyTrial,keys:[...onlyTrial.keys,{provider:'Cerebras',key:'fake-second-cerebras'}]})).error,/API key/)
-assert.equal(trialCalls,before+1)
-const trialEnv={RATHOD_KEYS:JSON.stringify(onlyTrial.keys)}
-const trialShared=await (await app.fetch(new Request(origin+'/chat',{method:'POST',headers:{origin,'content-type':'application/json'},body:JSON.stringify({...onlyTrial,...member,keys:[]})}),trialEnv)).json()
-assert(trialShared.error)
-assert.equal(trialCalls,before+1)
-console.log('PASS: RATHOD 5.6 Gemini-to-Cerebras text fallback, trial-only personal keys, quota/auth error handling, no attachment or Auto trial requests')
+assert.equal((await call({...chat,provider:'Cerebras'})).status,400)
+assert(quotaActions.includes('read'))
+console.log('PASS: no client key UI, signed-in Worker/Edge proxy, client key rejection, server-only configured models, pre-call quota, 5.6 fallback, media, image/metadata, memory')

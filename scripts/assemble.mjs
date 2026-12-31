@@ -1,5 +1,10 @@
 import fs from 'node:fs'
 const page=fs.readFileSync('src/index.html','utf8')
+const worker=fs.readFileSync('src/worker.js','utf8')
 const service=fs.readFileSync('src/service.js','utf8')
 new Function(page.split('<script>')[1].split('</script>')[0])
-fs.writeFileSync('worker/index.js','const html='+JSON.stringify(page)+';\n'+service)
+const config=page.match(/const db='(https:\/\/[^']+)',pub='(sb_publishable_[^']+)'/)
+if(!config)throw Error('Missing Supabase public configuration')
+fs.writeFileSync('worker/index.js','const html='+JSON.stringify(page)+';\nconst sb='+JSON.stringify({url:config[1],publishable:config[2]})+';\n'+worker)
+fs.mkdirSync('supabase/functions/rathod-ai',{recursive:true})
+fs.writeFileSync('supabase/functions/rathod-ai/service.js',service)
