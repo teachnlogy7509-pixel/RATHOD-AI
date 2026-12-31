@@ -9,7 +9,7 @@ main{background:radial-gradient(ellipse at 50% 36%,#22212f 0%,#16171b 53%)}heade
 </style><main><header><b>RATHOD <i>AI</i></b><select id=provider aria-label="Model"><option>Auto</option><option>RATHOD 3</option><option>RATHOD 3.6</option><option>RATHOD 5.6</option><option disabled>RATHOD 4.0</option><option disabled>RATHOD 6.0</option><option disabled>RATHOD 7.0</option><option disabled>RATHOD Voice</option></select><button id=fresh aria-label="New chat">＋ New chat</button><button id=account>Login</button><button id=settingsBtn aria-label="Settings" title="Settings">⚙</button></header>
 <section><div id=welcome>
 <svg viewBox="0 0 100 100" fill="none" stroke="#b2a2ff" stroke-width="5"><ellipse cx="50" cy="50" rx="42" ry="21" transform="rotate(45 50 50)"/><ellipse cx="50" cy="50" rx="42" ry="21" transform="rotate(-45 50 50)"/><circle cx="50" cy="50" r="6" fill="#edeaff"/></svg>
-<span class=badge>◌　Guest Mode</span><h1>आज क्या करना है?</h1>
+<h1>आज क्या करना है?</h1>
 <div id=starter>
 <button onclick="studio.showModal()"><em>▷</em>Reels Studio<small>कहानी और कैप्शन</small></button>
 <button onclick="locked(videoPanel)"><em>＃</em>Video Tags<small>YouTube और Instagram</small></button>
@@ -17,11 +17,11 @@ main{background:radial-gradient(ellipse at 50% 36%,#22212f 0%,#16171b 53%)}heade
 <button onclick="openTools('NEET Quiz')"><em>◎</em>Study<small>NEET क्विज़ और नोट्स</small></button>
 <button onclick="openTools('Coding help')"><em>‹/›</em>Coding<small>कोड और बग की जाँच</small></button>
 <button onclick="openTools()"><em>＋</em>AI Tools<small>लिखें और अनुवाद करें</small></button></div></div><article></article></section>
-<div id=bar><button onclick="studio.showModal()">Reels</button><button onclick="locked(videoPanel)"># Tags</button><button onclick="locked(art)">✦ Image</button><button onclick="more.showModal()">Tools</button><button hidden id=export>Save TXT</button><button hidden id=stop>■ Stop</button></div><div id=notice>Temporary chat · रिफ्रेश करने या टैब बंद करने पर चैट मिट जाएगी।</div>
-<div id=chatInfo><button id=toneQuick>✨ Auto</button><button id=memQuick>Guest</button><strong id=msgCount aria-live=polite>0 / 150</strong><button hidden id=continueChat>＋ New chat</button></div>
+<div id=bar><button onclick="studio.showModal()">Reels</button><button onclick="locked(videoPanel)"># Tags</button><button onclick="locked(art)">✦ Image</button><button onclick="more.showModal()">Tools</button><button hidden id=export>Save TXT</button><button hidden id=stop>■ Stop</button></div>
+<div id=chatInfo><button id=toneQuick>✨ Auto</button><button id=memQuick hidden></button><strong id=msgCount aria-live=polite>0 / 150</strong><button hidden id=continueChat>＋ New chat</button></div>
 <form autocomplete=off><div id=asset></div><button hidden type=button id=remove></button><textarea id=q maxlength=6000 autocomplete=off placeholder="RATHOD AI से कुछ पूछें…" required></textarea>
-<footer><button type=button id=files aria-label="Photo, PDF or audio">＋ Photo / PDF / Audio</button><button type=button id=voice>◉ Voice</button><button id=send aria-label="Send">↑</button></footer></form>
-<div id=status role=status>AI चैट शुरू करने के लिए लॉगिन करें।</div></main>
+<footer><button type=button id=files aria-label="Photo, PDF or audio">＋ Photo / PDF / Audio</button><button id=send aria-label="Send">↑</button></footer></form>
+<div id=status role=status></div></main>
 <style>
 dialog input{width:100%;background:#17181c;margin:5px 0}dialog h2{margin:6px 0}dialog button.primary,#account{background:#b8adff;color:#171621}#rows .row button:first-child{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}#rows .row{min-width:0}#rows button{font-size:12px;padding:7px}#remove{max-width:95%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;color:#b8adff}#notice{max-width:92%}@media(max-width:500px){header{flex-wrap:wrap}#account{font-size:12px;padding:9px}header b{font-size:12px}#connect,#fresh{padding:7px}}
 </style>
@@ -92,24 +92,17 @@ dialog button{min-height:40px}dialog a{color:#cfbfff}dialog .close{font-size:16p
 [hidden]{display:none!important}
 </style>
 <dialog id=settings><button class=close aria-label="Close" onclick="this.parentElement.close()">✕</button><h2>Settings</h2>
-<h3 id=usageTitle>Usage</h3><div id=usageRows></div><p id=settingsNote></p>
-<small>हर दिन रात 12 बजे और हर सोमवार रात 12 बजे रीसेट (IST)। सफल AI जवाब में फ़ाइल विश्लेषण भी गिना जाता है। वीडियो के टैग निकालना अलग है।</small>
-<h3>बातचीत का अंदाज़</h3>
+<div id=usagePanel hidden><h3>Usage</h3><div id=usageRows></div><button id=refreshUsage>Refresh usage</button></div>
+<h3>Chat style</h3>
 <select id=personality aria-label="Conversation style">
-<option value=auto>✨ Auto · मूड के हिसाब से</option>
-<option value=funny>😄 Funny · मज़ाक और इमोजी</option>
-<option value=caring>🌻 Caring · शांत और समझदार</option>
-<option value=direct>🎯 Focus · सीधे जवाब</option>
-<option value=writer>💌 Writer · शायरी और मैसेज ड्राफ्ट</option>
+<option value=auto>✨ Auto</option>
+<option value=funny>😄 Funny</option>
+<option value=caring>🌻 Caring</option>
+<option value=direct>🎯 Focus</option>
+<option value=writer>💌 Writer</option>
 </select>
-<div id=memBox><label><input type=checkbox id=memoryToggle disabled> Memory · पिछली 10 चैट</label><p id=memState></p>
-<small>150 मैसेज में आपके सवाल और जवाब दोनों गिने जाते हैं। New chat से यह काउंटर फिर शुरू होता है। दैनिक और साप्ताहिक सीमाएँ वही रहती हैं।</small></div>
-<h3>RATHOD Models</h3>
-<p>Auto · उपलब्ध keys के अनुसार Gemini → Groq → OpenRouter<br>RATHOD 3 · Groq / Llama 3.3 70B<br>RATHOD 3.6 · OpenRouter Free<br>RATHOD 5.6 · Gemini Flash; टेक्स्ट में उपलब्ध Groq / OpenRouter विकल्प; फोटो, PDF और ऑडियो Gemini पर</p><p>Cloudflare · लॉगिन और कनेक्शन के बाद<br>4.0 · Qwen 3 30B<br>6.0 · Qwen 3.8 27B<br>7.0 · Llama 3.3 70B<br>Voice · Whisper ट्रांसक्रिप्शन<br>Image Studio · FLUX</p>
-<p id=serverStatus role=status>AI कनेक्शन सर्वर से प्रबंधित होता है।</p><button id=refreshUsage>Refresh usage</button>
-<h3>Voice</h3><label><input type=checkbox id=autoSpeak> जवाब अपने आप सुनाएँ</label>
-<label>Mic की भाषा<select id=micLang><option value=hi-IN>हिंदी</option><option value=en-IN>English (India)</option><option value=en-US>English (US)</option></select></label>
-<button id=voiceSetup>आवाज़ चुनें</button></dialog>
+<div id=memBox><label><input type=checkbox id=memoryToggle disabled> Memory · Last 10 chats</label></div>
+</dialog>
 <dialog id=videoPanel><button class=close onclick="this.parentElement.close()" aria-label="Close">✕</button><h2>Video Tags</h2>
 <p>पब्लिक YouTube वीडियो, Shorts या Instagram Reel का लिंक डालें। मूल टैग तभी दिखेंगे जब प्लेटफ़ॉर्म उन्हें उपलब्ध कराएगा।</p>
 <label>वीडियो लिंक<input type=url id=videoURL autocomplete=off placeholder="https://..." maxlength=1500></label>
@@ -126,9 +119,11 @@ dialog button{min-height:40px}dialog a{color:#cfbfff}dialog .close{font-size:16p
 <button class=primary id=makeImage>इमेज बनाएँ</button><button hidden id=downloadPic>Save PNG</button>
 <p id=artStatus role=status></p><canvas id=artCanvas width=1024 height=1024 hidden></canvas></dialog>
 <dialog id=more><button class=close onclick="this.parentElement.close()">✕</button><h2>Tools</h2><div id=quick></div></dialog>
-<dialog id=gate><h2>RATHOD AI</h2><p>AI चैट, इमेज, वीडियो टैग, फ़ाइल, वॉइस और चैट हिस्ट्री के लिए लॉगिन करें।</p><input id=email type=email placeholder="Email" autocomplete=email><input id=password type=password placeholder="Password" autocomplete=current-password><label id=loginMemory><input type=checkbox id=useMemory> पिछली 10 चैट के चुने हुए अंश अगले जवाब के लिए AI सेवा को भेजें।</label><p id=authNote role=status>लॉगिन के बाद AI मॉडल उपलब्ध होंगे।</p><button class=primary onclick="auth(false)">Login</button><button onclick="auth(true)">Sign up</button><button onclick="this.parentElement.close()">Guest Mode</button></dialog>
+<dialog id=gate><h2>RATHOD AI</h2><p>AI चैट, इमेज, वीडियो टैग, फ़ाइल, वॉइस और चैट हिस्ट्री के लिए लॉगिन करें।</p><input id=email type=email placeholder="Email" autocomplete=email><input id=password type=password placeholder="Password" autocomplete=current-password><label id=loginMemory><input type=checkbox id=useMemory> पिछली 10 चैट के चुने हुए अंश अगले जवाब के लिए AI सेवा को भेजें।</label><p id=authNote role=status>लॉगिन के बाद AI मॉडल उपलब्ध होंगे।</p><button class=primary onclick="auth(false)">Login</button><button onclick="auth(true)">Sign up</button><button onclick="this.parentElement.close()">Close</button></dialog>
 <dialog id=saved><h2>My chats</h2><button onclick="this.parentElement.close()">Close</button><button id=out>Log out</button><div id=rows></div></dialog>
-<dialog id=speech><h2>Voice</h2><select id=sounds></select><button id=listen>जवाब सुनें</button><button id=dictate>हिंदी में बोलें</button><button onclick="window.speechSynthesis?.cancel();this.parentElement.close()">Close</button></dialog>
+<dialog id=speech><h2>Audio</h2><label><input type=checkbox id=autoSpeak> जवाब अपने आप सुनाएँ</label>
+<label>Mic की भाषा<select id=micLang><option value=hi-IN>हिंदी</option><option value=en-IN>English (India)</option><option value=en-US>English (US)</option></select></label>
+<select id=sounds></select><button id=listen>जवाब सुनें</button><button id=dictate>हिंदी में बोलें</button><button onclick="window.speechSynthesis?.cancel();this.parentElement.close()">Close</button></dialog>
 <input hidden type=file id=upload accept="application/pdf,image/jpeg,image/png,image/webp,audio/mpeg,audio/wav,audio/ogg,audio/mp4,audio/aac,audio/flac,.m4a,.mp3">
 
 <style>
@@ -142,7 +137,7 @@ dialog button{min-height:40px}dialog a{color:#cfbfff}dialog .close{font-size:16p
 #memBox input,#loginMemory input{width:17px;height:17px;flex-shrink:0}
 #personality{padding:10px}
 #chatInfo [disabled]{opacity:.6}
-@media(max-width:450px){#chatInfo,#chatInfo button{font-size:11px}#chatInfo button{padding:5px 6px}</style>
+@media(max-width:450px){#chatInfo,#chatInfo button{font-size:11px}#chatInfo button{padding:5px 6px}}</style>
 
 <script>
 const $=s=>document.querySelector(s),log=$('article'),note=t=>$('#status').textContent=t,q=$('#q'),send=$('#send')
@@ -166,8 +161,8 @@ async function auth(signup){
  const data=await request('/auth/v1/'+(signup?'signup':'token?grant_type=password'),'POST',{email,password})
  $('#password').value=''
  if(!data.access_token){info.textContent='ईमेल में पुष्टि लिंक खोलें, फिर यहाँ लॉगिन करें।';return}
- token=data.access_token;memoryToggle.checked=$('#useMemory').checked;reset();refreshUsage();gate.close();account.textContent='My chats';$('.badge').textContent='मेरी निजी चैट'
- $('#notice').textContent='चैट अकाउंट में सेव होगी। ऑडियो Voice में Cloudflare को, बाकी फ़ाइलें Gemini को जाएँगी।'
+ token=data.access_token;memoryToggle.checked=$('#useMemory').checked;reset();refreshUsage();gate.close();account.textContent='My chats'
+
  note('लॉगिन सफल • पुरानी चैट के लिए My chats खोलें।')
  }catch(e){info.textContent=e.message}
 }
@@ -205,14 +200,14 @@ $('#upload').onchange=async e=>{
  attachment=null;previewAsset(null);$('#remove').hidden=true;const reader=new FileReader();reader.onerror=()=>{attachNone();note('फ़ाइल पढ़ नहीं सके।')};reader.onload=()=>{if(e.target.files[0]!==f)return;attachment={mimeType:f.type,data:reader.result.split(',')[1]};$('#remove').hidden=false;$('#remove').textContent=f.name+' ×';previewAsset(f);$('#provider').value=f.type.startsWith('audio/')&&shared.includes('Voice')?'RATHOD Voice':'RATHOD 5.6';if(modelName()==='Voice')q.value='इस ऑडियो का ट्रांसक्रिप्ट लिखें।';else if(!q.value)q.value=f.type.startsWith('audio/')?'इस ऑडियो को सुनकर उसका ट्रांसक्रिप्ट और हिंदी सार दीजिए।':f.type.startsWith('image/')?'इस फोटो में क्या दिख रहा है? विस्तार से समझाएँ।':'इस PDF का सार दीजिए।';q.focus()};reader.readAsDataURL(f)
 }
 $('#remove').onclick=attachNone
-$('#voice').onclick=()=>{if(!token)return gate.showModal();$('#speech').showModal();loadSounds()}
+function openAudio(){if(!token)return gate.showModal();$('#speech').showModal();loadSounds()}
 function loadSounds(){const sel=$('#sounds'),selected=sel.value;sel.replaceChildren(new Option('Auto · भाषा के अनुसार',''));for(let v of window.speechSynthesis?.getVoices()||[])sel.add(new Option(v.name+' · '+v.lang,v.voiceURI));if([...sel.options].some(o=>o.value===selected))sel.value=selected}
 if(window.speechSynthesis)speechSynthesis.onvoiceschanged=loadSounds
 $('#listen').onclick=()=>readAloud(messages.at(-1)?.content||'नमस्ते, मैं राठौड़ ए आई हूँ।')
 $('#dictate').onclick=()=>{let R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return alert('Mic उपलब्ध नहीं है।');let r=new R();r.lang=$('#micLang').value;r.onresult=e=>q.value+=e.results[0][0].transcript;r.onerror=()=>note('Mic की अनुमति जाँचें।');r.start();$('#speech').close()}
 
 function reset(){
- chatId='';title='';remembered=0;attachNone();window.speechSynthesis?.cancel();pending?.abort();pending=null;$('#stop').hidden=true;send.disabled=false;messages=[];renderCount();q.value='';log.replaceChildren();$('#welcome').hidden=false;note(token?'नई चैट':'AI चैट शुरू करने के लिए लॉगिन करें।')
+ chatId='';title='';remembered=0;attachNone();window.speechSynthesis?.cancel();pending?.abort();pending=null;$('#stop').hidden=true;send.disabled=false;messages=[];renderCount();q.value='';log.replaceChildren();$('#welcome').hidden=false;note(token?'नई चैट':'')
 }
 $('#fresh').onclick=()=>{reset();q.focus()}
 addEventListener('pagehide',()=>{topic.value='';$('#sourceText').value='';studio.close();tools.close();reset()})
@@ -286,11 +281,11 @@ function renderCount(){
  const full=fullChat(),left=Math.max(0,150-messages.length)
  chatInfo.classList.toggle('full',full)
  $('#msgCount').textContent=messages.length+' / 150'+(full?' · चैट पूरी':left<=10?' · '+left+' बाकी':'')
- $('#continueChat').hidden=!full;$('#toneQuick').hidden=full;$('#memQuick').hidden=full
+ $('#continueChat').hidden=!full;$('#toneQuick').hidden=full;$('#memQuick').hidden=full||!token
  $('#toneQuick').textContent=stylePicker.selectedOptions[0].textContent.split(' · ')[0]
- $('#memQuick').textContent=!token?'Guest':memoryToggle.checked?'Memory · '+remembered+'/10':'Memory off'
+ $('#memQuick').textContent=memoryToggle.checked?'Memory · '+remembered+'/10':'Memory off'
  $('#memQuick').title='पिछले जवाब में इस्तेमाल की गई पुरानी चैट'
- $('#memState').textContent=token?'चालू चैट के अलावा पिछली 10 सेव की गई चैट से चुने हुए हिस्से AI प्रदाता को भेजें। बंद करने पर आगे पुरानी चैट नहीं पढ़ी जाएगी।':'लॉगिन के बाद पुरानी 10 चैट से संदर्भ लिया जा सकता है। Guest चैट सेव नहीं होती।'
+
  memoryToggle.disabled=!token
  q.disabled=full;send.disabled=!!pending||full;$('#files').disabled=full
  q.placeholder=full?'आगे बात करने के लिए New chat दबाएँ।':'RATHOD AI से कुछ पूछें…'
@@ -304,7 +299,7 @@ for(const id of ['toneQuick','memQuick'])$('#'+id).onclick=()=>{
  $('#settingsBtn').click();$('#personality').scrollIntoView({block:'center'})
 }
 stylePicker.onchange=renderCount
-memoryToggle.onchange=()=>{remembered=0;renderCount()}
+memoryToggle.onchange=()=>{if(memoryToggle.checked&&!confirm('Share selected excerpts from your last 10 chats with AI providers?'))memoryToggle.checked=false;remembered=0;renderCount()}
 function outbound(list){
  return list.map((m,i)=>{
  const s=m.content, n=i===list.length-1?6000:i>=list.length-11?3500:1300
@@ -321,12 +316,12 @@ async function apiPost(path,body={}){
  return data
 }
 async function refreshUsage(){
- const rows=$('#usageRows'),status=$('#settingsNote')
+ const rows=$('#usageRows');$('#usagePanel').hidden=!token;if(!token)return
  rows.textContent='लोड हो रहा है…'
- $('#usageTitle').textContent=token?'My usage':'Guest usage'
- status.textContent=token?'AI और वीडियो अनुरोध की सीमा सर्वर पर लागू है।':'AI चैट के लिए लॉगिन करें।'
+
+
  try{
- if(!token){rows.textContent='लॉगिन करके AI उपयोग देखें।';$('#serverStatus').textContent='लॉगिन के बाद सर्वर मॉडल की उपलब्धता दिखेगी।';return}
+
  const u=await apiPost('/usage')
  rows.replaceChildren()
  const meter=(label,v,max)=>{const line=document.createElement('div');line.className='meter';line.textContent=label;const count=document.createElement('small');count.textContent=v+' / '+max+' · '+Math.max(0,max-v)+' बाकी';line.append(count);const p=document.createElement('progress');p.max=max;p.value=v;p.setAttribute('aria-label',label);rows.append(line,p)}
@@ -334,21 +329,21 @@ async function refreshUsage(){
  if(token){
  shared=u.available||[];if(u.flux)shared.push('Voice')
  for(const option of $('#provider').options){const id=models[option.value];if(id.startsWith('CF')||id==='Voice')option.disabled=!shared.includes(id)}
- $('#serverStatus').textContent=shared.length?'सर्वर से उपलब्ध मॉडल: '+shared.join(', '):'सर्वर पर अभी कोई AI कनेक्शन उपलब्ध नहीं है।';meter('Daily images',u.images,3);meter('Weekly images',u.weekImages,21)
+ meter('Daily images',u.images,3);meter('Weekly images',u.weekImages,21)
  $('#imageUsage').textContent='आज '+(3-u.images)+' / 3 इमेज बाकी'
  const opt=$('#artMode option[value=flux]');opt.hidden=opt.disabled=!u.flux
- }else rows.append('लॉगिन पर रोज़ 3 इमेज मिलती हैं।')
+ }
  }catch(e){rows.textContent=e.message;$('#imageUsage').textContent=e.message}
 }
 $('#settingsBtn').onclick=()=>{settings.showModal();refreshUsage()}
 $('#refreshUsage').onclick=refreshUsage
-$('#voiceSetup').onclick=()=>{settings.close();$('#voice').click()}
+
 function locked(dialog){
  if(!token){gate.showModal();return}
  dialog.showModal()
  if(dialog===art)refreshUsage()
 }
-for(const [name,fn] of [['Reels Studio',()=>studio.showModal()],['Video Tags',()=>locked(videoPanel)],['Image Studio',()=>locked(art)],['AI Tools',()=>openTools()],['Study',()=>openTools('NEET Quiz')],['Coding',()=>openTools('Coding help')],['Save chat TXT',()=>$('#export').click()],['Settings',()=>$('#settingsBtn').click()]])action($('#quick'),name,()=>{more.close();fn()})
+for(const [name,fn] of [['Reels Studio',()=>studio.showModal()],['Video Tags',()=>locked(videoPanel)],['Image Studio',()=>locked(art)],['AI Tools',()=>openTools()],['Study',()=>openTools('NEET Quiz')],['Coding',()=>openTools('Coding help')],['Save chat TXT',()=>$('#export').click()],['Audio',openAudio],['Settings',()=>$('#settingsBtn').click()]])action($('#quick'),name,()=>{more.close();fn()})
 function videoBlock(label,value){
  if(!value)return
  const box=document.createElement('div');box.className='part'
