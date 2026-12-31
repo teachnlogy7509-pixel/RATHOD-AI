@@ -153,7 +153,7 @@ export default {async fetch(req,env={}){
 }}
 const providers={
  Gemini:['https://generativelanguage.googleapis.com/v1beta/openai/chat/completions','gemini-flash-latest'],
- Groq:['https://api.groq.com/openai/v1/chat/completions','llama-3.3-70b-versatile'],
+ Groq:['https://api.groq.com/openai/v1/chat/completions','openai/gpt-oss-20b'],
  OpenRouter:['https://openrouter.ai/api/v1/chat/completions','openrouter/free']
 }
 const tones={
@@ -266,13 +266,14 @@ async function generate(body,env={},formatOnly=false){
  return {error:'Cloudflare API की अनुमति, मॉडल और फ्री कोटा जाँचें।'}
  }
  if(!candidates.length)return callCF()
- const blocked=new Set(),start=Date.now()
+ const failures=[],blocked=new Set(),start=Date.now()
  for(const {provider:name,key} of candidates){
  if(blocked.has(name)||Date.now()-start>42000)continue
  const [endpoint,model]=providers[name]
  let target=endpoint,headers={Authorization:'Bearer '+key,'Content-Type':'application/json'}
  let data={model,messages:[{role:'system',content:system},...context]}
- data.max_tokens=formatOnly?2000:1200
+ if(name==='Groq')Object.assign(data,{max_completion_tokens:2000,reasoning_effort:'low',reasoning_format:'hidden'})
+ else data.max_tokens=formatOnly?2000:1200
  if(attachment){
  target='https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent'
  headers={'x-goog-api-key':key,'Content-Type':'application/json'}
@@ -283,6 +284,7 @@ async function generate(body,env={},formatOnly=false){
  try{
  const r=await fetch(target,{method:'POST',redirect:'error',headers,body:JSON.stringify(data),signal:AbortSignal.timeout(24000)})
  if(!r.ok){
+ failures.push(name+" "+r.status)
  if(r.status!==401&&r.status!==403)blocked.add(name)
  continue
  }
@@ -290,8 +292,8 @@ async function generate(body,env={},formatOnly=false){
  const answer=attachment?result.candidates?.[0]?.content?.parts?.map(p=>p.text).join(' '):result.choices?.[0]?.message?.content
  if(typeof answer==='string'&&answer.trim())return {answer:answer.slice(0,50000),name,remembered:memory.length}
  blocked.add(name)
- }catch{blocked.add(name)}
+ }catch{failures.push(name+" network");blocked.add(name)}
  }
  if(cfNames.length)return callCF()
- return {error:'AI सेवा अभी उपलब्ध नहीं है या उसकी सीमा पूरी हुई है।'}
+ return {error:'AI से जवाब नहीं मिला। '+failures.join(', ')}
 }
