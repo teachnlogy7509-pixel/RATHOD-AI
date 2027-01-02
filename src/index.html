@@ -28,6 +28,14 @@ header #voiceAssistant{order:-1;padding:5px;width:40px;height:40px}
 #liveCam[aria-pressed=true],#liveMute[aria-pressed=true]{border-color:#81dfcc;color:#81dfcc}
 #liveNote{color:#cac2ff}
 @media(max-width:380px){header b{display:none}}
+.replyTable{overflow:auto;margin:16px 0;border:1px solid #414352;border-radius:12px}
+.replyTable table{width:100%;border-collapse:collapse;text-align:start}
+.replyTable th,.replyTable td{padding:10px 14px;text-align:start;vertical-align:top;line-height:1.6;min-width:8em;overflow-wrap:anywhere}
+.replyTable th{background:#292937;color:#ded8ff}
+.replyTable td{border-top:1px solid #414352}
+article pre{background:#101117;border-radius:12px;padding:14px;overflow:auto;white-space:pre}
+article code{background:#101117;padding:2px 4px;border-radius:4px}
+#q{unicode-bidi:plaintext}
 </style><main><header><b>RATHOD <i>AI</i></b><select id=provider aria-label="Model"><option>Auto</option><option>RATHOD 3</option><option>RATHOD 3.6</option><option>RATHOD 5.6</option></select><button id=fresh aria-label="New chat">＋ New chat</button><button id=account>Login</button><button id=voiceAssistant aria-label="Voice assistant" title="Voice assistant" aria-haspopup="dialog"><img alt="" width="26" height="26" src="data:image/webp;base64,UklGRoAFAABXRUJQVlA4WAoAAAAQAAAAVwAAVwAAQUxQSNkCAAABkATbtmk7+zwjtm3btm27adu2bdu2nbRsW9/+u/Lv4b0nTiMiHLhtG0nKTHZTXO6N+QL8szei7Ut+Y9eHK3e14gm4E0ysXyCEItPS16Ffj1bWqR2aZPsQYxGflGZSCdElqVt0rGG40alNo4TCthZpHqQDvcy5h+FV9p8gREA2zc4i5249AwGcsSN68fo7wrxEkyyvc+gxPiR+IgeAMAthBFlJ1skXrq+pYBNVZJAtTtDaijbupjWXPJcREd+2EJDDEHSFEtTSKlxrkOrC7czCfeNcRQu6mwXM+iOSl+0F3Yfo1qIskPUZI6g9JZHKa+YLpQKYPvTl75s4in9lRAywKHeZQFa20JX8xjBIYtiJ+eyWhnpMaoM4iAwO3vnBZTCD3WbCj7vOol0La7oE9OdXJHBUDwqM3b6uezJQNN+kIEQMGOcRwA8kaPoUEaMOZlF0ncLQEBraIY6yvIA4eYGQ3A+Q0rDGrYTvGKP0iE8pKMHNAoMYDR8KKsVpHjDcSy2G7/gso4mNbKBEukfsdZ8WoDRn36gAZBVDVFMTCWAYqFSMrGZpYhZK+7yUAAtc2UCeExWTxYLk/gIsDh6m4xfTKwuXfvJusHkuyU2G64mVKBXA3eczGQ0hVZQgcxhmE3PcwDjqhyDFzVSgZLluoWG3coGQPbIQ8K2IRUT82k713C+09UPIu62FAcw7PyD55MchAZdbOpTvE2+BSvk8AIJzlMvLbAClBIA9c6XSyQBYTLCyJriBvIVhHhLJkveJJXBl9wTi4ruiXxh6m/pRwN2c9ygwtI5RETc5zW1aUFg9U+E9ZGwsGhxOJP7+GBmDBseSgEWWdFkIYvS5QiB0kHQpJaiwFV9ItPnrTZ3TNTVIAL76U+Z0SQWWm/x3mPaQn44jArKL8ltujp0ML7KCZjaXvWiScHJoQlXmzBghTNEgHByAiFGbk4N25qq75vTOHolBR7P7nPD/vwEAVlA4IIACAADwDwCdASpYAFgAPpFGm0mlpCKhJzgK2LASCUAatVXb+M4dtq/MB+yXUA9AD/AdQ76AHlp+xT+1H7ge1nml/Yg3QeAGliZOKDrXw/YXO/gfkgbgf0hjwpO297hZrZOSsUptkYoE8hSMNwqZYxbgZxseRFYyAyxZqzjxM0dCyuzfT9UGhOcXgyoAAP77nMAJH+OsT/yWWd9heTW9Gx228y8Jjm/lkZC6LKGEXStsrTlSziusSHQin7reBPg38kk1OFoBNZWD9I8X5/T1QuooAA5GZdzM14eK0lukQTUGDw5UHC4n8aIdKs41U6CKyO3dyF8VijIn7/NdX2SaGP2n3VfRYwOCEnBsmXAh/G6kIS/5jjohZ4/4VxbKRuimmFjQqRwfKd6oem62lcLP6JZ//t+395KIGyJBcpNKG3U9Mk1+aiH8Qzwm8vYEQunhM1juhIpEG5DmVUu4pvkXCK8RPzaop1g5yB0rrUck4pixqA5vUsDrhklXvM/KIoBgnPzB2OYoMlOoap3hDYDhwJvC/nuplpoeMzrHHPLFTFWodZY0hOiMQbohjYwfvQPK8nABEaPQQKTxjcrD3SELpuysrK2S9IxYPEPn7rngkd/A91gQRudE4NQe4TMpyLpIzAlwZuqsKhnSMDdHHFF5NFS2h4Atd7PdHrIZShKNegui8xeqHEttw4R8BI/S4txtUSnsDz7Pf5VeMbMjGI0SoCKS4vxDA3cboV9ebopoY55/k47de4NIjMh/STLzrYhdF/dxFWhxQL+rgIWg61jqzq55dkBiIL4ia7KU9U28KALN4ym4qrfohayYgZX0oYSYF5+TvbjVEpVkYshUDKmcwAAAAAAA"></button></header>
 <section><div id=welcome>
 <svg viewBox="0 0 100 100" fill="none" stroke="#b2a2ff" stroke-width="5"><ellipse cx="50" cy="50" rx="42" ry="21" transform="rotate(45 50 50)"/><ellipse cx="50" cy="50" rx="42" ry="21" transform="rotate(-45 50 50)"/><circle cx="50" cy="50" r="6" fill="#edeaff"/></svg>
@@ -401,9 +409,53 @@ function messageCopy(root,value){
  }
  render(false)
 }
+function formatReply(parent,text){
+ const lines=text.split(/\r?\n/)
+ function add(target,tag,value){
+  const el=document.createElement(tag)
+  el.dir='auto'
+  target.append(el)
+  if(value!==undefined)el.textContent=value
+  return el
+ }
+ function inline(target,line){
+  for(const part of line.split(/(\x60[^\x60]+\x60|\*\*.+?\*\*)/g)){
+   if(part.startsWith('\x60')&&part.endsWith('\x60')&&part.length>1)add(target,'code',part.slice(1,-1))
+   else if(part.startsWith('**')&&part.endsWith('**')&&part.length>4)add(target,'strong',part.slice(2,-2))
+   else target.append(part)
+  }
+ }
+ const cells=line=>line.trim().replace(/^\||\|$/g,'').split('|').map(s=>s.trim())
+ let paragraph
+ for(let i=0;i<lines.length;i++){
+  const line=lines[i]
+  if(!line.trim()){paragraph=null;continue}
+  if(/^\s*\x60{3}/.test(line)){
+   const start=++i
+   while(i<lines.length&&!/^\s*\x60{3}/.test(lines[i]))i++
+   add(add(parent,'pre'),'code',lines.slice(start,i).join('\n'))
+   paragraph=null;continue
+  }
+  if(line.includes('|')&&lines[i+1]?.includes('|')&&cells(lines[i+1]).every(x=>/^:?-+:?$/.test(x))){
+   const wrap=add(parent,'div');wrap.className='replyTable'
+   const table=add(wrap,'table')
+   function row(content,tag){
+    const tr=add(table,'tr')
+    for(const cell of cells(content))inline(add(tr,tag),cell)
+   }
+   row(line,'th');i++
+   while(lines[i+1]?.includes('|'))row(lines[++i],'td')
+   paragraph=null;continue
+  }
+  if(/^#{1,6}\s/.test(line)){inline(add(parent,'h3'),line.replace(/^#+\s+/,''));paragraph=null;continue}
+  if(!paragraph)paragraph=add(parent,'p')
+  else paragraph.append('\n')
+  inline(paragraph,line.replace(/^\s*[-*]\s+/,'• '))
+ }
+}
 function append(m){
  $('#welcome').hidden=true;let root=document.createElement('div');log.append(root)
- function para(parent,t,cls=''){let p=document.createElement('p');p.className=cls;p.textContent=t;parent.append(p)}
+ function para(parent,t,cls=''){if(!cls)return formatReply(parent,t);let p=document.createElement('p');p.dir='auto';p.className=cls;p.textContent=t;parent.append(p)}
  if(m.role==='user'){para(root,m.content,'user');messageCopy(root,m.content)}
  else{
  let bits=m.content.split(/^##\s+(Title|Hook|Voiceover|Scenes|Caption|Hashtags|YouTube Tags|Idea \d+)\s*:?\s*$/gim)
@@ -585,7 +637,7 @@ function previewAsset(f){
 }
 function readAloud(text,c){
  if(!window.speechSynthesis)return note('इस ब्राउज़र में आवाज़ उपलब्ध नहीं है।')
- speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text)
+ speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text.replace(/\*\*/g,''))
  u.lang=/[\u0900-\u097f]/.test(text)?'hi-IN':'en-IN'
  const voice=speechSynthesis.getVoices().find(v=>v.voiceURI===$('#sounds').value)
  if(voice)u.voice=voice

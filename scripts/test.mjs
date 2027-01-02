@@ -228,3 +228,14 @@ console.log('PASS Live authentication, quota and one-use ticket')
  assert.equal(socket.readyState,3)
  console.log('PASS Live mic, mute, camera, switch, playback and cleanup')
 }
+{
+ const document={createElement:tag=>({tag,children:[],append(child){this.children.push(child)}})}
+ const render=new Function('document',page.slice(page.indexOf('function formatReply('),page.indexOf('function append(m)'))+';return formatReply')(document)
+ const root=document.createElement('div')
+ render(root,'**Hello** <img>\\n| A | B |\\n|---|---|\\n| **C** | D |\\n`x ** y`'.replaceAll('\\n','\n'))
+ assert.equal(root.children[0].children[1].tag,'strong')
+ assert.equal(root.children[1].children[0].children.length,2)
+ assert.equal(root.children[2].children[1].textContent,'x ** y')
+ assert.match(trace.messages[0].content,/Hinglish in Latin letters/)
+ console.log('PASS language instruction, emphasis, table and code')
+}
