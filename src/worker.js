@@ -5,7 +5,7 @@ export default {async fetch(req){
  const url=new URL(req.url)
  if(req.method==='GET'&&url.pathname==='/')return new Response(html,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff'}})
  const action=url.pathname.slice(1)
- if(req.method!=='POST'||!['chat','image','usage','video'].includes(action)||req.headers.get('origin')!==url.origin||req.headers.get('content-type')!=='application/json')return reply({error:'Unavailable'},403)
+ if(req.method!=='POST'||!['chat','image','usage','video','live'].includes(action)||req.headers.get('origin')!==url.origin||req.headers.get('content-type')!=='application/json')return reply({error:'Unavailable'},403)
  if(Number(req.headers.get('content-length'))>6400000)return reply({error:'फ़ाइल बहुत बड़ी है।'},413)
  try{
  const raw=await req.text()

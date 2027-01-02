@@ -155,3 +155,76 @@ assert.match(page,/\['Settings',\(\)=>openSettings\(\)\]/)
  assert.equal(last,mic);assert(!tick)
  console.log('PASS: voice restart, mute, interrupt and end')
 }
+
+let issued=0
+globalThis.fetch=(url,opts)=>{
+ if(!url.endsWith('/v1beta/auth_tokens'))return prior(url,opts)
+ issued++
+ const config=JSON.parse(opts.body)
+ assert.equal(config.uses,1)
+ assert.equal(config.bidiGenerateContentSetup.model,'models/gemini-live-1')
+ assert.equal(opts.headers['x-goog-api-key'],env.GEMINI_API_KEY)
+ return Response.json({name:'auth_tokens/mock'})
+}
+assert.equal((await proxyCall('/live',guest)).status,401)
+assert.equal((await proxyCall('/live',{token:'bad'})).status,401)
+forceLimit=true
+await proxyCall('/live',{token:'valid'})
+assert.equal(issued,0)
+forceLimit=false
+assert.deepEqual(await (await proxyCall('/live',{token:'valid'})).json(),{ticket:'auth_tokens/mock'})
+assert.equal(issued,1)
+console.log('PASS Live authentication, quota and one-use ticket')
+{
+ const dom={},get=k=>dom[k]??={setAttribute(){},play(){},videoWidth:640,videoHeight:480,readyState:4,classList:{add(){},remove(){}}}
+ let socket,processor,frame,played=false
+ const tracks=[],sent=[]
+ class Socket{
+  constructor(){socket=this;this.readyState=1;this.bufferedAmount=0}
+  send(data){sent.push(JSON.parse(data))}
+  close(){this.readyState=3}
+ }
+ class Audio{
+  sampleRate=16000
+  currentTime=0
+  resume(){}
+  async close(){}
+  createMediaStreamSource(){return {connect(){},disconnect(){}}}
+  createScriptProcessor(){return processor={connect(){},disconnect(){}}}
+  createBuffer(){return {getChannelData:()=>new Float32Array(2),duration:.1}}
+  createBufferSource(){return {connect(){},start(){played=true},stop(){}}}
+ }
+ const mediaDevices={async getUserMedia(){
+  const track={enabled:true,stop(){this.stopped=true}}
+  tracks.push(track)
+  return {getTracks:()=>[track],getAudioTracks:()=>[track],getVideoTracks:()=>[track]}
+ }}
+ const api={AudioContext:Audio,addEventListener(){},createElement:()=>({getContext:()=>({drawImage(){}}),toDataURL:()=>'data:image/jpeg;base64,YQ=='})}
+ const code=page.slice(page.indexOf('const liveStart='),page.lastIndexOf('</script>'))
+ new Function('$','window','document','navigator','WebSocket','AudioContext','fetch','setInterval',`
+ const token='valid',pending=null,session=null,voicePanel=window
+ ${code}
+ `)(get,api,api,{mediaDevices},Socket,Audio,async()=>Response.json({ticket:'auth_tokens/test'}),fn=>{frame=fn})
+ await get('#liveStart').onclick()
+ socket.onopen()
+ const receive=msg=>socket.onmessage({data:JSON.stringify(msg)})
+ receive({setupComplete:{}})
+ const input={inputBuffer:{getChannelData:()=>[.2,.4]}}
+ processor.onaudioprocess(input)
+ assert(sent.at(-1).realtimeInput.audio)
+ get('#liveMute').onclick()
+ assert(!tracks[0].enabled)
+ processor.onaudioprocess(input)
+ assert(sent.at(-1).realtimeInput.audioStreamEnd)
+ get('#liveCam').textContent='Camera on'
+ await get('#liveCam').onclick()
+ frame();assert(sent.at(-1).realtimeInput.video)
+ get('#liveFlip').onclick();await Promise.resolve()
+ assert(tracks[1].stopped)
+ receive({serverContent:{modelTurn:{parts:[{inlineData:{mimeType:'audio/pcm',data:'AAAAAA=='}}]}}})
+ assert(played)
+ await get('#liveStart').onclick()
+ assert(tracks.every(t=>t.stopped))
+ assert.equal(socket.readyState,3)
+ console.log('PASS Live mic, mute, camera, switch, playback and cleanup')
+}

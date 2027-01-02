@@ -18,6 +18,16 @@ main{background:radial-gradient(ellipse at 50% 36%,#22212f 0%,#16171b 53%)}heade
 #bar:not(:has(button:not([hidden]))){display:none}
 #speech{max-width:390px}#speech #dictate{display:block;width:100%;margin:14px 0;padding:14px;font-weight:600;background:#c3b5ff;color:#201932}
 #speech #dictate.active{background:#ffc7bb}#speech #autoSpeak{width:auto}#speech #voiceStatus{min-height:22px;color:#ddd6fe}
+header #voiceAssistant{order:-1;padding:5px;width:40px;height:40px}
+#liveVideo{width:100%;max-height:38dvh;border-radius:16px;background:#090a11;object-fit:contain}
+#liveControls{margin-top:18px;background:#141521;padding:12px 16px;border-radius:18px}
+#liveControls p{margin:6px 0 12px;font-size:14px}
+.liveButtons{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.liveButtons button{margin:0;font-size:14px}
+#liveStart.active{background:#ffafaf;color:#381321}
+#liveCam[aria-pressed=true],#liveMute[aria-pressed=true]{border-color:#81dfcc;color:#81dfcc}
+#liveNote{color:#cac2ff}
+@media(max-width:380px){header b{display:none}}
 </style><main><header><b>RATHOD <i>AI</i></b><select id=provider aria-label="Model"><option>Auto</option><option>RATHOD 3</option><option>RATHOD 3.6</option><option>RATHOD 5.6</option></select><button id=fresh aria-label="New chat">＋ New chat</button><button id=account>Login</button><button id=voiceAssistant aria-label="Voice assistant" title="Voice assistant" aria-haspopup="dialog"><img alt="" width="26" height="26" src="data:image/webp;base64,UklGRoAFAABXRUJQVlA4WAoAAAAQAAAAVwAAVwAAQUxQSNkCAAABkATbtmk7+zwjtm3btm27adu2bdu2nbRsW9/+u/Lv4b0nTiMiHLhtG0nKTHZTXO6N+QL8szei7Ut+Y9eHK3e14gm4E0ysXyCEItPS16Ffj1bWqR2aZPsQYxGflGZSCdElqVt0rGG40alNo4TCthZpHqQDvcy5h+FV9p8gREA2zc4i5249AwGcsSN68fo7wrxEkyyvc+gxPiR+IgeAMAthBFlJ1skXrq+pYBNVZJAtTtDaijbupjWXPJcREd+2EJDDEHSFEtTSKlxrkOrC7czCfeNcRQu6mwXM+iOSl+0F3Yfo1qIskPUZI6g9JZHKa+YLpQKYPvTl75s4in9lRAywKHeZQFa20JX8xjBIYtiJ+eyWhnpMaoM4iAwO3vnBZTCD3WbCj7vOol0La7oE9OdXJHBUDwqM3b6uezJQNN+kIEQMGOcRwA8kaPoUEaMOZlF0ncLQEBraIY6yvIA4eYGQ3A+Q0rDGrYTvGKP0iE8pKMHNAoMYDR8KKsVpHjDcSy2G7/gso4mNbKBEukfsdZ8WoDRn36gAZBVDVFMTCWAYqFSMrGZpYhZK+7yUAAtc2UCeExWTxYLk/gIsDh6m4xfTKwuXfvJusHkuyU2G64mVKBXA3eczGQ0hVZQgcxhmE3PcwDjqhyDFzVSgZLluoWG3coGQPbIQ8K2IRUT82k713C+09UPIu62FAcw7PyD55MchAZdbOpTvE2+BSvk8AIJzlMvLbAClBIA9c6XSyQBYTLCyJriBvIVhHhLJkveJJXBl9wTi4ruiXxh6m/pRwN2c9ygwtI5RETc5zW1aUFg9U+E9ZGwsGhxOJP7+GBmDBseSgEWWdFkIYvS5QiB0kHQpJaiwFV9ItPnrTZ3TNTVIAL76U+Z0SQWWm/x3mPaQn44jArKL8ltujp0ML7KCZjaXvWiScHJoQlXmzBghTNEgHByAiFGbk4N25qq75vTOHolBR7P7nPD/vwEAVlA4IIACAADwDwCdASpYAFgAPpFGm0mlpCKhJzgK2LASCUAatVXb+M4dtq/MB+yXUA9AD/AdQ76AHlp+xT+1H7ge1nml/Yg3QeAGliZOKDrXw/YXO/gfkgbgf0hjwpO297hZrZOSsUptkYoE8hSMNwqZYxbgZxseRFYyAyxZqzjxM0dCyuzfT9UGhOcXgyoAAP77nMAJH+OsT/yWWd9heTW9Gx228y8Jjm/lkZC6LKGEXStsrTlSziusSHQin7reBPg38kk1OFoBNZWD9I8X5/T1QuooAA5GZdzM14eK0lukQTUGDw5UHC4n8aIdKs41U6CKyO3dyF8VijIn7/NdX2SaGP2n3VfRYwOCEnBsmXAh/G6kIS/5jjohZ4/4VxbKRuimmFjQqRwfKd6oem62lcLP6JZ//t+395KIGyJBcpNKG3U9Mk1+aiH8Qzwm8vYEQunhM1juhIpEG5DmVUu4pvkXCK8RPzaop1g5yB0rrUck4pixqA5vUsDrhklXvM/KIoBgnPzB2OYoMlOoap3hDYDhwJvC/nuplpoeMzrHHPLFTFWodZY0hOiMQbohjYwfvQPK8nABEaPQQKTxjcrD3SELpuysrK2S9IxYPEPn7rngkd/A91gQRudE4NQe4TMpyLpIzAlwZuqsKhnSMDdHHFF5NFS2h4Atd7PdHrIZShKNegui8xeqHEttw4R8BI/S4txtUSnsDz7Pf5VeMbMjGI0SoCKS4vxDA3cboV9ebopoY55/k47de4NIjMh/STLzrYhdF/dxFWhxQL+rgIWg61jqzq55dkBiIL4ia7KU9U28KALN4ym4qrfohayYgZX0oYSYF5+TvbjVEpVkYshUDKmcwAAAAAAA"></button></header>
 <section><div id=welcome>
 <svg viewBox="0 0 100 100" fill="none" stroke="#b2a2ff" stroke-width="5"><ellipse cx="50" cy="50" rx="42" ry="21" transform="rotate(45 50 50)"/><ellipse cx="50" cy="50" rx="42" ry="21" transform="rotate(-45 50 50)"/><circle cx="50" cy="50" r="6" fill="#edeaff"/></svg>
@@ -149,9 +159,17 @@ dialog button{min-height:40px}dialog a{color:#cfbfff}dialog .close{font-size:16p
 <dialog id=more><button class=close onclick="this.parentElement.close()">✕</button><h2>Tools</h2><div id=quick></div></dialog>
 <dialog id=gate><h2>RATHOD AI</h2><input id=email type=email placeholder="Email" autocomplete=email><input id=password type=password placeholder="Password" autocomplete=current-password><p id=authNote role=status></p><button class=primary onclick="auth(false)">Login</button><button onclick="auth(true)">Sign up</button><button onclick="this.parentElement.close()">Close</button></dialog>
 <dialog id=saved><h2>My chats</h2><button onclick="this.parentElement.close()">Close</button><button id=out>Log out</button><div id=rows></div></dialog>
-<dialog id=speech><button class=close aria-label="Close" onclick="this.parentElement.close()">✕</button><h2>Voice assistant</h2><button id=dictate>Start voice</button><button hidden id=muteMic>Mute</button> <button hidden id=skipVoice>जवाब रोकें और बोलें</button><p id=voiceStatus role=status></p><label><input type=checkbox id=autoSpeak> जवाब अपने आप सुनाएँ</label>
+<dialog id=speech><button class=close aria-label="Close" onclick="this.parentElement.close()">✕</button><h2>Voice assistant</h2>
+<div id=liveControls>
+<p>Live में आपकी आवाज़ Gemini को जाती है। कैमरा चालू करने पर हर सेकंड एक तस्वीर भी जाएगी। Mute सिर्फ़ माइक बंद करता है। एक कनेक्शन पर एक चैट गिनी जाती है।</p>
+<video id=liveVideo hidden muted autoplay playsinline></video>
+<div class=liveButtons><button class=primary id=liveStart>Start Live</button><button hidden id=liveMute>Mute</button><button hidden id=liveCam>Camera on</button><button hidden id=liveFlip>Flip camera</button></div>
+<p role=status id=liveNote>वीडियो कॉल के लिए लॉगिन करें।</p>
+</div>
+<div id=standardVoice><h3>सिर्फ़ आवाज़ से चैट</h3>
+<button id=dictate>Start voice</button><button hidden id=muteMic>Mute</button> <button hidden id=skipVoice>जवाब रोकें और बोलें</button><p id=voiceStatus role=status></p><label><input type=checkbox id=autoSpeak> जवाब अपने आप सुनाएँ</label>
 <label>Mic की भाषा<select id=micLang><option value=hi-IN>हिंदी</option><option value=en-IN>English (India)</option><option value=en-US>English (US)</option></select></label>
-<select id=sounds></select><button id=listen>जवाब सुनें</button></dialog>
+<select id=sounds></select><button id=listen>जवाब सुनें</button></div></dialog>
 <input hidden type=file id=upload accept="application/pdf,image/jpeg,image/png,image/webp,audio/mpeg,audio/wav,audio/ogg,audio/mp4,audio/aac,audio/flac,.m4a,.mp3">
 
 <style>
@@ -243,6 +261,7 @@ const muteMic=$('#muteMic'),skipVoice=$('#skipVoice')
 let session=null,voiceReply=null,listening=null
 function openAudio(){
  voicePanel.showModal();loadSounds()
+ $('#liveNote').textContent=token?'कैमरा शुरू में बंद रहेगा।':'Live के लिए लॉगिन करें। बिना लॉगिन Start voice इस्तेमाल करें।'
  talk.disabled=!(window.SpeechRecognition||window.webkitSpeechRecognition)||!window.speechSynthesis
  voiceStatus.textContent=talk.disabled?'इस ब्राउज़र में वॉइस मोड उपलब्ध नहीं है।':'हर जवाब के बाद माइक फिर चालू होगा। हर सवाल आपकी चैट लिमिट में गिना जाएगा।'
 }
@@ -254,7 +273,7 @@ function stopMic(){
 function endCall(msg='कॉल समाप्त हुई।'){
  const old=session;session=null
  stopMic();clearTimeout(old?.timer);old?.ctrl?.abort();window.speechSynthesis?.cancel()
- talk.textContent='Start voice';talk.classList.remove('active')
+ $('#liveControls').hidden=false;talk.textContent='Start voice';talk.classList.remove('active')
  muteMic.hidden=skipVoice.hidden=true;$('#listen').disabled=false
  voiceStatus.textContent=msg
 }
@@ -285,7 +304,7 @@ $('#listen').onclick=()=>readAloud(messages.at(-1)?.content||'नमस्ते
 talk.onclick=()=>{
  if(session)return endCall()
  if(pending||q.value.trim()||attachment||fullChat()){voiceStatus.textContent='पहले जवाब पूरा होने दें, ड्राफ्ट हटाएँ या नई चैट खोलें।';return}
- speechSynthesis.cancel();session={silent:0}
+ $('#liveControls').hidden=true; speechSynthesis.cancel();session={silent:0}
  talk.textContent='End call';talk.classList.add('active')
  muteMic.hidden=false;muteMic.textContent='Mute';$('#listen').disabled=true
  startMic(session)
@@ -604,4 +623,170 @@ $('form').onsubmit=async e=>{
  }catch(err){if(ctrl!==pending)return;if(call&&session===call)endCall(/[अ-ह]/.test(err.message)?err.message:'कनेक्शन जाँचें।');node.remove();$('#welcome').hidden=!!messages.length;if(!q.value)q.value=content;note(err.name==="AbortError"?"रोक दिया गया।":/[अ-ह]|API/.test(err.message)?err.message:'कनेक्शन जाँचें और दोबारा कोशिश करें।')}
  finally{if(ctrl===pending){pending=null;renderCount();$('#stop').hidden=true}if(call){call.ctrl=null;resumeMic(call)}}
 }
+const liveStart=$('#liveStart'), liveCam=$('#liveCam'), liveVideo=$('#liveVideo')
+const flip=$('#liveFlip'), liveMute=$('#liveMute'), liveNote=$('#liveNote')
+let live=null
+function stopTracks(stream){stream?.getTracks().forEach(track=>track.stop())}
+function stopCamera(c){
+ c.cameraVersion++
+ clearInterval(c.frames)
+ stopTracks(c.camera)
+ c.camera=null
+ liveVideo.srcObject=null
+ liveVideo.hidden=flip.hidden=true
+ liveCam.textContent='Camera on'
+ liveCam.setAttribute('aria-pressed','false')
+}
+function interruptAudio(c){
+ for(const source of c.queue)source.stop()
+ c.queue.clear()
+ c.next=0
+}
+function finishLive(c,message='Live कॉल समाप्त हुई।'){
+ if(!c||live!==c)return
+ live=null
+ clearTimeout(c.timeout)
+ c.abort.abort()
+ stopCamera(c)
+ stopTracks(c.mic)
+ c.processor?.disconnect()
+ c.input?.disconnect()
+ interruptAudio(c)
+ c.socket?.close()
+ c.audio?.close().catch(()=>{})
+ $('#liveControls').hidden=false
+ liveStart.textContent='Start Live'
+ liveStart.classList.remove('active')
+ liveCam.hidden=liveMute.hidden=true
+ $('#standardVoice').hidden=false
+ liveNote.textContent=message
+}
+function sendMedia(c,part){
+ if(live===c&&c.ready&&c.socket.readyState===1&&c.socket.bufferedAmount<256000)
+ c.socket.send(JSON.stringify({realtimeInput:part}))
+}
+async function cameraOn(c,facing){
+ stopCamera(c)
+ const version=c.cameraVersion
+ liveCam.textContent='Camera off'
+ liveNote.textContent='कैमरे की अनुमति दें…'
+ try{
+ const stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:facing},width:{ideal:960}}})
+ if(live!==c||version!==c.cameraVersion){stopTracks(stream);return}
+ c.camera=stream
+ c.facing=facing
+ const track=stream.getVideoTracks()[0]
+ track.onended=()=>{if(c.camera===stream){stopCamera(c);liveNote.textContent='कैमरा बंद है।'}}
+ liveVideo.srcObject=stream
+ liveVideo.hidden=false
+ await liveVideo.play()
+ if(live!==c||version!==c.cameraVersion)return
+ flip.hidden=false
+ liveCam.setAttribute('aria-pressed','true')
+ liveNote.textContent='कैमरा चालू है · हर सेकंड एक तस्वीर Gemini को जा रही है।'
+ const frame=document.createElement('canvas')
+ c.frames=setInterval(()=>{
+ if(live!==c||version!==c.cameraVersion||document.hidden||liveVideo.readyState<2||track.muted)return
+ const w=liveVideo.videoWidth,h=liveVideo.videoHeight
+ if(!w||!h)return
+ const scale=Math.min(1,768/Math.max(w,h))
+ frame.width=Math.round(w*scale);frame.height=Math.round(h*scale)
+ frame.getContext('2d').drawImage(liveVideo,0,0,frame.width,frame.height)
+ sendMedia(c,{video:{mimeType:'image/jpeg',data:frame.toDataURL('image/jpeg',.72).split(',')[1]}})
+ },1000)
+ }catch{
+ if(live===c&&version===c.cameraVersion){stopCamera(c);liveNote.textContent='कैमरा नहीं खुला। अनुमति जाँचें या सिर्फ़ आवाज़ से बात करें।'}
+ }
+}
+liveCam.onclick=()=>{
+ if(!live?.ready)return
+ if(!live.camera&&liveCam.textContent==='Camera on')return cameraOn(live,live.facing)
+ stopCamera(live);liveNote.textContent='कैमरा बंद है।'
+}
+flip.onclick=()=>{if(live?.camera)cameraOn(live,live.facing==='user'?'environment':'user')}
+liveMute.onclick=()=>{
+ const c=live
+ if(!c?.ready)return
+ c.muted=!c.muted
+ c.mic.getAudioTracks().forEach(track=>track.enabled=!c.muted)
+ if(c.muted)sendMedia(c,{audioStreamEnd:true})
+ liveMute.textContent=c.muted?'Unmute':'Mute'
+ liveMute.setAttribute('aria-pressed',String(c.muted))
+}
+function playPacket(c,packet){
+ const bytes=Uint8Array.from(atob(packet.data),ch=>ch.charCodeAt(0))
+ const samples=new Int16Array(bytes.buffer)
+ if(!samples.length)return
+ const rate=Number(packet.mimeType?.match(/rate=(\d+)/)?.[1]||24000)
+ const buffer=c.audio.createBuffer(1,samples.length,rate)
+ const output=buffer.getChannelData(0)
+ for(let i=0;i<samples.length;i++)output[i]=samples[i]/32768
+ const source=c.audio.createBufferSource()
+ source.buffer=buffer;source.connect(c.audio.destination)
+ c.queue.add(source);source.onended=()=>c.queue.delete(source)
+ c.next=Math.max(c.next,c.audio.currentTime+.015)
+ source.start(c.next);c.next+=buffer.duration
+}
+function startStreaming(c){
+ clearTimeout(c.timeout)
+ c.ready=true
+ liveCam.hidden=liveMute.hidden=false
+ liveMute.textContent='Mute';liveMute.setAttribute('aria-pressed','false')
+ liveNote.textContent='माइक चालू है। बोलिए या Camera on दबाएँ।'
+ c.input=c.audio.createMediaStreamSource(c.mic)
+ const node=c.processor=c.audio.createScriptProcessor(2048,1,1)
+ node.onaudioprocess=e=>{
+ if(c.muted||live!==c||document.hidden)return
+ const src=e.inputBuffer.getChannelData(0)
+ const pcm=new Int16Array(src.length)
+ for(let i=0;i<src.length;i++)pcm[i]=Math.max(-1,Math.min(1,src[i]))*32767
+ sendMedia(c,{audio:{mimeType:'audio/pcm;rate='+c.audio.sampleRate,data:btoa(String.fromCharCode(...new Uint8Array(pcm.buffer)))}})
+ }
+ c.input.connect(node);node.connect(c.audio.destination)
+}
+liveStart.onclick=async()=>{
+ if(live)return finishLive(live)
+ if(!token){voicePanel.close();gate.showModal();return}
+ if(session||pending){liveNote.textContent='पहले मौजूदा कॉल या जवाब पूरा करें।';return}
+ if(!navigator.mediaDevices?.getUserMedia||!window.AudioContext){liveNote.textContent='इस ब्राउज़र में Live उपलब्ध नहीं है।';return}
+ const c=live={abort:new AbortController(),cameraVersion:0,facing:'environment',queue:new Set(),next:0}
+ window.speechSynthesis?.cancel()
+ $('#standardVoice').hidden=true
+ liveStart.classList.add('active');liveStart.textContent='End Live'
+ liveNote.textContent='माइक की अनुमति दें…'
+ const failure='Live कनेक्शन बंद हुआ। Gemini Live की उपलब्धता और नेटवर्क जाँचें या Start voice दबाएँ।'
+ try{
+ c.audio=new AudioContext({sampleRate:16000})
+ await c.audio.resume()
+ if(live!==c)return
+ const mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:false})
+ if(live!==c){stopTracks(mic);return}
+ c.mic=mic
+ mic.getAudioTracks()[0].onended=()=>finishLive(c,'माइक बंद हो गया।')
+ liveNote.textContent='Gemini से जुड़ रहा है…'
+ c.timeout=setTimeout(()=>finishLive(c,failure),25000)
+ const response=await fetch('/live',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token}),signal:c.abort.signal,cache:'no-store'})
+ const data=await response.json()
+ if(live!==c)return
+ if(!response.ok||!data.ticket)return finishLive(c,data.error||failure)
+ const socket=c.socket=new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token='+encodeURIComponent(data.ticket))
+ socket.binaryType='arraybuffer'
+ socket.onopen=()=>{if(live===c)socket.send(JSON.stringify({setup:{model:'models/gemini-live-1',generationConfig:{responseModalities:['AUDIO']}}}))}
+ socket.onclose=socket.onerror=()=>finishLive(c,failure)
+ socket.onmessage=e=>{
+ if(live!==c)return
+ try{
+ const msg=JSON.parse(typeof e.data==='string'?e.data:new TextDecoder().decode(e.data))
+ if(msg.error)return finishLive(c,failure)
+ if(msg.setupComplete&&!c.ready)startStreaming(c)
+ const body=msg.serverContent
+ if(body?.interrupted)interruptAudio(c)
+ for(const part of body?.modelTurn?.parts||[])if(part.inlineData?.mimeType?.startsWith('audio/pcm'))playPacket(c,part.inlineData)
+ }catch{finishLive(c,failure)}
+ }
+ }catch{finishLive(c,c.mic?failure:'माइक नहीं खुला। ब्राउज़र की अनुमति जाँचें।')}
+}
+voicePanel.addEventListener('close',()=>finishLive(live))
+document.addEventListener('visibilitychange',()=>{if(document.hidden)finishLive(live)})
+window.addEventListener('pagehide',()=>finishLive(live))
 </script></html>
