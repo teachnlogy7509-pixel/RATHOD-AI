@@ -239,3 +239,6 @@ console.log('PASS Live authentication, quota and one-use ticket')
  assert.match(trace.messages[0].content,/Hinglish in Latin letters/)
  console.log('PASS language instruction, emphasis, table and code')
 }
+assert.match(trace.messages[0].content,/candid and nonjudgmental/)
+assert.match(trace.messages[0].content,/age-appropriate, non-erotic/)
+assert.match(trace.messages[0].content,/Stay platonic/)
