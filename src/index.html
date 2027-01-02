@@ -69,9 +69,8 @@ dialog .close{float:right;margin:0}dialog hr{border:0;border-top:1px solid #4240
 #bar button{padding:6px 9px}#notice{margin:4px auto}
 .part{background:#222229;margin:10px 0;border:1px solid #393840;border-radius:16px;padding:14px 18px;overflow-wrap:anywhere}
 .part strong{color:#cdbbff}.part .row{justify-content:space-between}.part p{margin:8px 0}
-.actions{display:flex;gap:5px;flex-wrap:wrap;margin:4px 0 14px}
-.actions button,.part button{background:#2c2b34;font-size:13px;padding:6px 11px;color:#dbd5f1}
-.actions button:hover,.part button:hover{background:#474159}
+.part button{background:#2c2b34;font-size:13px;padding:6px 11px;color:#dbd5f1}
+.part button:hover{background:#474159}
 #stop{color:#ffbbaa}#welcome svg{width:66px}
 @media(max-width:540px){#starter button{padding:11px;font-size:13px}#starter small{font-size:11px}#bar{font-size:12px}#notice{font-size:11px}#welcome{padding:6px 0}#starter{gap:7px;margin-top:10px}h1{margin:12px 0}#welcome svg{width:42px}#studio,#tools{padding:14px}}
 </style>
@@ -461,12 +460,6 @@ function append(m){
  let bits=m.content.split(/^##\s+(Title|Hook|Voiceover|Scenes|Caption|Hashtags|YouTube Tags|Idea \d+)\s*:?\s*$/gim)
  if(bits[0].trim())para(root,bits[0])
  for(let i=1;i<bits.length;i+=2){let card=document.createElement('div');card.className='part';root.append(card);let row=document.createElement('div');row.className='row';card.append(row);let name=document.createElement('strong');name.textContent=bits[i];row.append(name);let value=bits[i+1].trim();copyBtn(row,'Copy',value);para(card,value);if(/^Idea /i.test(bits[i]))action(card,'Reel बनाएँ',()=>{topic.value=value.slice(0,800);studio.showModal()})}
- let bar=document.createElement('div');bar.className='actions';root.append(bar);copyBtn(bar,'Copy all',m.content)
- let tags=[...new Set(m.content.match(/#[\p{L}\p{M}\p{N}_]+/gu)||[])]
- if(tags.length)copyBtn(bar,'Copy hashtags',tags.join(' '))
- if(window.speechSynthesis)action(bar,'▶ सुनें',()=>readAloud(m.content))
- action(bar,'Shorter',()=>fillPrompt('इसे संक्षेप में लिखें — '+m.content.slice(0,5700)))
- action(bar,'फिर से',()=>{let prev=messages[messages.indexOf(m)-1];if(prev)fillPrompt(prev.content)})
  }
  $('section').scrollTop=$('section').scrollHeight;return root
 }
